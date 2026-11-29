@@ -582,7 +582,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '6.1';
+  var APP_VERSION = '6.2';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -1191,22 +1191,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     };
     renderJobs(); render();
     setupSW();
-    /* Yedek: iOS hâlâ menüyü yukarıda bırakırsa ekran altına it */
-    function fixNav() {
-      var nav = document.querySelector('nav'); if (!nav) return;
-      var sa = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-      var ae = document.activeElement;
-      nav.style.transform = '';
-      if (!sa || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) return;
-      var portrait = window.innerHeight > window.innerWidth, sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-      var gap = Math.round(sh - nav.getBoundingClientRect().bottom);
-      if (gap > 2 && gap < 140) nav.style.transform = 'translateY(' + gap + 'px)';
-    }
-    ['resize', 'orientationchange', 'pageshow'].forEach(function (ev) { window.addEventListener(ev, function () { setTimeout(fixNav, 60); }); });
-    document.addEventListener('visibilitychange', function () { setTimeout(fixNav, 60); });
-    document.addEventListener('focusout', function () { setTimeout(fixNav, 350); });
-    Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (bt) { bt.addEventListener('click', function () { setTimeout(fixNav, 60); }); });
-    setTimeout(fixNav, 100);
+
     window.GSAPP = { S: function () { return S; }, solve: solve, scanAll: scanAll, render: render, tab: tab, shareUrl: shareUrl };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
