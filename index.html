@@ -582,7 +582,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '6.2';
+  var APP_VERSION = '6.3';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -1070,7 +1070,14 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     navigator.serviceWorker.addEventListener('controllerchange', function () { if (reloading) return; reloading = true; location.reload(); });
     navigator.serviceWorker.register('sw.js').then(function (reg) {
       function show(w) {
-        var go = function () { w.postMessage('skip'); };
+        var go = function () {
+          toast('Güncelleniyor…');
+          navigator.serviceWorker.getRegistration().then(function (r) {
+            var ww = (r && r.waiting) || w;
+            try { ww.postMessage('skip'); } catch (e) {}
+          }).catch(function () {});
+          setTimeout(function () { if (!reloading) { reloading = true; location.reload(); } }, 2000);
+        };
         $('upd').classList.add('on'); $('upd-b').onclick = go;
         $('hupd').style.display = 'inline-flex'; $('hupd').onclick = go;
         $('hver').textContent = 'v' + APP_VERSION + ' · yeni sürüm var';
