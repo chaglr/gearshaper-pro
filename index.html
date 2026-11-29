@@ -114,6 +114,17 @@ pre{margin:0;overflow-x:auto;font-size:11px;line-height:1.55;white-space:pre}
 .hver{font-family:ui-monospace,monospace;color:#f59e0b;cursor:pointer}
 .hupd{display:none;min-height:32px!important;padding:4px 10px!important;font-size:12px!important;border-radius:999px!important;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(245,158,11,.25)}}
+
+#leg{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 12px;background:rgba(7,11,20,.85);border:1px solid #1f2a3d;border-radius:10px;padding:5px 9px;font-size:11px;color:#cbd5e1;pointer-events:none}
+#leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#leg i.d{height:0;width:14px;border-top:2px dashed;border-radius:0;vertical-align:3px}
+#hud{color:#e2e8f0}
+
+/* iOS ana ekran uygulaması: kısa sayfada sabit alt menü yukarıda kalıyor -> sayfa her zaman ekranı doldursun */
+html{background:#0b1120;min-height:calc(100% + env(safe-area-inset-top,0px))}
+body{min-height:100vh}
+@media (display-mode: standalone){html,body{min-height:100vh}html{min-height:calc(100vh + env(safe-area-inset-top,0px))}}
+main{min-height:calc(100vh - 140px)}
 </style>
 </head>
 <body>
@@ -167,8 +178,8 @@ pre{margin:0;overflow-x:auto;font-size:11px;line-height:1.55;white-space:pre}
 <section id="t_sim" class="tab">
   <div class="card">
     <div class="row" style="margin-bottom:10px"><button id="sn" class="pri">Yeni</button><button id="sw">Bilenmiş</button></div>
-    <div id="cv-wrap"><canvas id="cv"></canvas><div id="hud"></div></div>
-    <p class="note">Yeşil kesik çizgi hedef diş dibi, amber/kırmızı kesilen diş dibi. Parmakla sürükleyerek yuvarlanma açısını değiştirin.</p>
+    <div id="cv-wrap"><canvas id="cv"></canvas><div id="hud"></div><div id="leg"><span><i style="background:#f59e0b"></i>Çakı</span><span><i style="background:#38bdf8"></i>İş parçası</span><span><i class="d" style="border-color:#34d399"></i>Hedef dip</span><span><i class="d" style="border-color:#fb7185"></i>Kesilen dip</span></div></div>
+    <p class="note">Kırmızı taralı alan çakının kesemediği (sığ kalan) bölgedir. Parmakla sağa-sola sürükleyerek dişlileri döndürün.</p>
     <div class="grid" style="margin-top:8px">
       <div><label>Yakınlaştırma <b id="lz" class="num"></b></label><input id="zoom" type="range" min="1" max="6" step="0.1" value="3.8"></div>
       <div><label>Yuvarlanma φ <b id="lr" class="num"></b></label><input id="roll" type="range" min="-20" max="20" step="0.5" value="0"></div>
@@ -450,7 +461,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '5.1';
+  var APP_VERSION = '5.2';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -654,6 +665,22 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     }
   }
   function thAt(rb, r, base, dir) { return base + dir * GS.inv(Math.acos(Math.min(1, rb / r))); }
+  function gearPath(ctx, rb, rIn, rOut, centers, hbBase, spaceMode) {
+    /* spaceMode: centers are SPACE centers of an internal gear (flank half-angle shrinks outward).
+       otherwise centers are TOOTH centers (tooth narrows outward). Path is closed over the full circle. */
+    var n = centers.length, first = null, last = null;
+    for (var k = 0; k <= n; k++) {
+      var c = k < n ? centers[k] : centers[0] + 2 * Math.PI, aL = thAt(rb, rIn, c - hbBase, 1);
+      if (k === 0) { ctx.moveTo(rIn * Math.cos(aL), rIn * Math.sin(aL)); }
+      else { ctx.arc(0, 0, rIn, last, aL, false); }
+      if (k === n) break;
+      flank(ctx, rb, rIn, rOut, c - hbBase, 1, 18);
+      ctx.arc(0, 0, rOut, thAt(rb, rOut, c - hbBase, 1), thAt(rb, rOut, c + hbBase, -1), false);
+      flank(ctx, rb, rOut, rIn, c + hbBase, -1, 18);
+      last = thAt(rb, rIn, c + hbBase, -1);
+    }
+    ctx.closePath();
+  }
   function draw() {
     var cv = $('cv'), wr = $('cv-wrap'), dpr = window.devicePixelRatio || 1, W = wr.clientWidth, H = wr.clientHeight;
     if (!W || !H || !D) return;
@@ -663,57 +690,45 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     var st = simNew ? D.nw : D.wn, p = S, wp = D.wp, internal = p.gearType === 'internal';
     var zoom = num($('zoom').value) || 3.8, roll = num($('roll').value) || 0;
     $('lz').textContent = zoom.toFixed(1) + 'x'; $('lr').textContent = roll.toFixed(1) + '°';
-    $('hud').innerHTML = 'aw <b style="color:#f59e0b">' + f(st.aw, 3) + '</b> mm<br>da0 <b style="color:#38bdf8">' + f(st.da0, 2) + '</b> mm<br>' +
-      (st.rootD < -0.02 ? '<b style="color:#fb7185">Kök ' + sg(st.rootD, 2) + ' mm (sığ)</b>' : '<b style="color:#34d399">Kök erişimi tamam</b>');
+    var short = st.rootD < -0.02;
+    $('hud').innerHTML = 'aw <b style="color:#f59e0b">' + f(st.aw, 3) + '</b> mm · da0 <b style="color:#f59e0b">' + f(st.da0, 2) + '</b><br>' +
+      (short ? '<b style="color:#fb7185">Diş dibi ' + f(-st.rootD / 2, 2) + ' mm sığ (radyal)</b>' : '<b style="color:#34d399">Diş dibi tam kesiliyor</b>');
+    if (st.lock || !(st.aw > 0)) { ctx.fillStyle = '#fb7185'; ctx.font = '14px system-ui'; ctx.fillText('Kavrama çözülemedi (αw kilitli)', 16, H / 2); return; }
     var roll0 = roll * GS.D2R, roll2 = (internal ? 1 : -1) * roll0 * p.z0 / p.z2;
     var sc = (Math.min(W, H) / (p.m * 16)) * (zoom / 3.8);
-    var meshX = internal ? st.aw + st.da0 / 2 - p.hr * 0.45 : p.da2 / 2 - p.hr * 0.3;
+    var meshX = internal ? (st.df2Req / 2 + p.da2 / 2) / 2 : (p.da2 / 2 + st.df2Req / 2) / 2;
     ctx.save(); ctx.translate(W / 2 - meshX * sc, H / 2); ctx.scale(sc, sc);
-    var lw = 1 / sc, aN = wp.aN, iN = GS.inv(aN);
-    // iş parçası
-    var rb2 = st.db2 / 2, rt2 = p.da2 / 2, rr2 = st.df2Req / 2, pitch2 = 2 * Math.PI / p.z2, kk = Math.min(7, Math.floor(p.z2 / 2) - 1);
+    var lw = 1 / sc, iN = GS.inv(wp.aN), i, cs;
+    var rb2 = st.db2 / 2, rt2 = p.da2 / 2, rr2 = st.df2Req / 2, pitch2 = 2 * Math.PI / p.z2;
+    // --- iş parçası (tam dişli, gövde dolu)
     ctx.beginPath();
-    var first = true;
-    for (var k = -kk; k <= kk; k++) {
-      if (internal) {
-        var c = k * pitch2 + roll2, hb = wp.e2Pre / st.d2 + iN, rs = Math.max(rb2 + 1e-6, rt2);
-        var tl = thAt(rb2, rs, c - hb, 1);
-        if (first) { ctx.moveTo(rs * Math.cos(tl), rs * Math.sin(tl)); first = false; } else ctx.arc(0, 0, rs, lastA, tl, false);
-        flank(ctx, rb2, rs, rr2, c - hb, 1, 24);
-        var trL = thAt(rb2, rr2, c - hb, 1), trR = thAt(rb2, rr2, c + hb, -1);
-        ctx.arc(0, 0, rr2, trL, trR, false);
-        flank(ctx, rb2, rr2, rs, c + hb, -1, 24);
-        lastA = thAt(rb2, rs, c + hb, -1);
-      } else {
-        var cT = (k + 0.5) * pitch2 + roll2, s2 = Math.PI * p.m - wp.e2Pre, hbT = s2 / st.d2 + iN, rrs = Math.max(rb2 + 1e-6, rr2);
-        var tl2 = thAt(rb2, rrs, cT - hbT, 1);
-        if (first) { ctx.moveTo(rrs * Math.cos(tl2), rrs * Math.sin(tl2)); first = false; } else ctx.arc(0, 0, rrs, lastA, tl2, false);
-        flank(ctx, rb2, rrs, rt2, cT - hbT, 1, 24);
-        ctx.arc(0, 0, rt2, thAt(rb2, rt2, cT - hbT, 1), thAt(rb2, rt2, cT + hbT, -1), false);
-        flank(ctx, rb2, rt2, rrs, cT + hbT, -1, 24);
-        lastA = thAt(rb2, rrs, cT + hbT, -1);
-      }
+    if (internal) {
+      cs = []; for (i = 0; i < p.z2; i++) cs.push(i * pitch2 + roll2);
+      gearPath(ctx, rb2, Math.max(rb2 + 1e-6, rt2), rr2, cs, wp.e2Pre / st.d2 + iN, true);
+      ctx.moveTo(rr2 + 3 * p.m, 0); ctx.arc(0, 0, rr2 + 3 * p.m, 0, 2 * Math.PI, true);
+    } else {
+      cs = []; for (i = 0; i < p.z2; i++) cs.push((i + 0.5) * pitch2 + roll2);
+      gearPath(ctx, rb2, Math.max(rb2 + 1e-6, rr2), rt2, cs, (Math.PI * p.m - wp.e2Pre) / st.d2 + iN, false);
     }
-    var lastA; // eslint: hoisted
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2 * lw; ctx.stroke();
-    // hedef kök (yeşil) ve kesilen kök (amber)
-    ctx.setLineDash([4 * lw, 3 * lw]); ctx.lineWidth = 1.4 * lw;
-    ctx.beginPath(); ctx.arc(0, 0, rr2, -0.3, 0.3); ctx.strokeStyle = '#34d399'; ctx.stroke();
-    if (isFinite(st.df2Cut) && st.df2Cut > 0) { ctx.beginPath(); ctx.arc(0, 0, st.df2Cut / 2, -0.3, 0.3); ctx.strokeStyle = st.rootD < -0.02 ? '#fb7185' : '#f59e0b'; ctx.stroke(); }
+    ctx.fillStyle = 'rgba(56,189,248,.16)'; ctx.fill('evenodd');
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8 * lw; ctx.stroke();
+    // --- sığ kalan bölge
+    if (short && internal) {
+      ctx.beginPath(); ctx.arc(0, 0, rr2, -0.5, 0.5, false); ctx.arc(0, 0, st.df2Cut / 2, 0.5, -0.5, true); ctx.closePath();
+      ctx.fillStyle = 'rgba(251,113,133,.30)'; ctx.fill();
+    }
+    // --- diş dibi çizgileri (tam daire)
+    ctx.setLineDash([5 * lw, 4 * lw]); ctx.lineWidth = 1.4 * lw;
+    ctx.beginPath(); ctx.arc(0, 0, rr2, 0, 2 * Math.PI); ctx.strokeStyle = '#34d399'; ctx.stroke();
+    if (st.df2Cut > 0) { ctx.beginPath(); ctx.arc(0, 0, st.df2Cut / 2, 0, 2 * Math.PI); ctx.strokeStyle = short ? '#fb7185' : '#f59e0b'; ctx.stroke(); }
     ctx.setLineDash([]);
-    // çakı
+    // --- çakı (tam dişli)
     ctx.save(); ctx.translate(st.aw, 0);
-    var rb0 = st.db0 / 2, rt0 = st.da0 / 2, rf0 = Math.max(st.df0 / 2, rb0 + 1e-6), pitch0 = 2 * Math.PI / p.z0, hb0 = st.s0 / st.d0 + iN, k0 = Math.min(6, Math.floor(p.z0 / 2) - 1), off = internal ? 0 : Math.PI, last0, f0 = true;
-    ctx.beginPath();
-    for (var j = -k0; j <= k0; j++) {
-      var c0 = j * pitch0 + roll0 + off, tL = thAt(rb0, rf0, c0 - hb0, 1);
-      if (f0) { ctx.moveTo(rf0 * Math.cos(tL), rf0 * Math.sin(tL)); f0 = false; } else ctx.arc(0, 0, rf0, last0, tL, false);
-      flank(ctx, rb0, rf0, rt0, c0 - hb0, 1, 22);
-      ctx.arc(0, 0, rt0, thAt(rb0, rt0, c0 - hb0, 1), thAt(rb0, rt0, c0 + hb0, -1), false);
-      flank(ctx, rb0, rt0, rf0, c0 + hb0, -1, 22);
-      last0 = thAt(rb0, rf0, c0 + hb0, -1);
-    }
-    ctx.fillStyle = 'rgba(245,158,11,.16)'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2 * lw; ctx.stroke();
+    var rb0 = st.db0 / 2, rt0 = st.da0 / 2, rf0 = Math.max(st.df0 / 2, rb0 + 1e-6), pitch0 = 2 * Math.PI / p.z0, off = internal ? 0 : Math.PI;
+    cs = []; for (i = 0; i < p.z0; i++) cs.push(i * pitch0 + roll0 + off);
+    ctx.beginPath(); gearPath(ctx, rb0, rf0, rt0, cs, st.s0 / st.d0 + iN, false);
+    ctx.fillStyle = 'rgba(245,158,11,.22)'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2 * lw; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, p.dB / 2, 0, 2 * Math.PI); ctx.strokeStyle = 'rgba(245,158,11,.5)'; ctx.lineWidth = 1 * lw; ctx.stroke();
     ctx.restore(); ctx.restore();
   }
 
@@ -1020,6 +1035,22 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     };
     renderJobs(); render();
     setupSW();
+    /* Yedek: iOS hâlâ menüyü yukarıda bırakırsa ekran altına it */
+    function fixNav() {
+      var nav = document.querySelector('nav'); if (!nav) return;
+      var sa = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+      var ae = document.activeElement;
+      nav.style.transform = '';
+      if (!sa || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) return;
+      var portrait = window.innerHeight > window.innerWidth, sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+      var gap = Math.round(sh - nav.getBoundingClientRect().bottom);
+      if (gap > 2 && gap < 140) nav.style.transform = 'translateY(' + gap + 'px)';
+    }
+    ['resize', 'orientationchange', 'pageshow'].forEach(function (ev) { window.addEventListener(ev, function () { setTimeout(fixNav, 60); }); });
+    document.addEventListener('visibilitychange', function () { setTimeout(fixNav, 60); });
+    document.addEventListener('focusout', function () { setTimeout(fixNav, 350); });
+    Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (bt) { bt.addEventListener('click', function () { setTimeout(fixNav, 60); }); });
+    setTimeout(fixNav, 100);
     window.GSAPP = { S: function () { return S; }, solve: solve, scanAll: scanAll, render: render, tab: tab, shareUrl: shareUrl };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
