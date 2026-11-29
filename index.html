@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GearShaper Pro</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GearShaper">
+<meta name="theme-color" content="#0b1120">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>:root{--bg:#0b1120;--card:#111827;--card2:#0f172a;--line:#1f2a3d;--tx:#f1f5f9;--mut:#94a3b8;--amb:#f59e0b;--sky:#38bdf8;--ok:#34d399;--bad:#fb7185;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding-top:var(--sat);padding-bottom:calc(76px + var(--sab));overscroll-behavior-y:none}
+.num,input,select,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:20;background:rgba(11,17,32,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{margin:0;font-size:16px;font-weight:700}
+header small{display:block;color:var(--mut);font-size:11px}
+.pill{font:700 11px ui-monospace,monospace;padding:5px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
+.pill.ok{color:var(--ok);background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.35)}
+.pill.warn{color:var(--amb);background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.4)}
+.pill.bad{color:var(--bad);background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.45)}
+main{max-width:720px;margin:0 auto;padding:12px}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:14px}
+.card h3{margin:12px 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+label{display:block;font-size:11px;color:var(--mut);margin-bottom:4px}
+input,select{width:100%;min-height:46px;background:var(--card2);color:var(--tx);border:1px solid #334155;border-radius:12px;padding:8px 12px;font-size:16px}
+input:focus,select:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 2px rgba(56,189,248,.25)}
+input[type=range]{padding:0;min-height:30px;accent-color:var(--sky)}
+button{font:600 14px -apple-system,system-ui,sans-serif;min-height:46px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:var(--tx);padding:8px 14px}
+button:active{transform:scale(.97)}
+button.pri{background:var(--amb);border-color:var(--amb);color:#1a1200}
+button.sec{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.45);color:var(--sky)}
+button.dng{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.4);color:var(--bad)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}.row>.fix{flex:0 0 auto}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:40px;padding:6px 12px;border-radius:12px;font:600 13px ui-monospace,monospace;background:var(--card2);border:1px solid #334155;color:var(--mut)}
+.chip.good{border-color:rgba(52,211,153,.6);color:var(--ok)}
+.chip.near{border-color:rgba(245,158,11,.5);color:var(--amb)}
+.chip.act{background:var(--sky);color:#04111d;border-color:var(--sky)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left;color:#cbd5e1}
+th{font-size:11px;color:var(--mut);font-weight:600}
+td.n{color:var(--amb)}td.w{color:var(--sky)}td.bad{color:var(--bad)!important}
+.gate{border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+.gate.pass{border-left-color:var(--ok)}.gate.fail{border-left-color:var(--bad)}.gate.warn{border-left-color:var(--amb)}
+.gate b{font-size:13px}.gate .m{font:12px ui-monospace,monospace;color:var(--sky);margin-top:3px}.gate p{margin:4px 0 0;font-size:12px;color:var(--mut)}
+.tag{float:right;font:700 10px ui-monospace,monospace;padding:2px 8px;border-radius:999px}
+.tag.pass{background:rgba(52,211,153,.15);color:var(--ok)}.tag.fail{background:rgba(251,113,133,.18);color:var(--bad)}.tag.warn{background:rgba(245,158,11,.15);color:var(--amb)}
+.note{font-size:12px;color:var(--mut);margin:8px 0 0}
+.box{background:#070b14;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px}
+details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700;font-size:14px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"▾";margin-left:auto;color:var(--mut)}
+details[open] summary::after{content:"▴"}
+#cv-wrap{position:relative;width:100%;height:360px;background:#070b14;border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none}
+#cv{width:100%;height:100%;display:block}
+#hud{position:absolute;top:8px;left:8px;background:rgba(7,11,20,.85);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font:11px ui-monospace,monospace;pointer-events:none;line-height:1.5}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(11,17,32,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:var(--sab);display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{border:0;background:none;border-radius:0;min-height:60px;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+nav button.on{color:var(--amb)}nav button span.i{font-size:20px;line-height:1}
+nav .dot{position:absolute;top:8px;right:28%;width:9px;height:9px;border-radius:50%;background:var(--bad);display:none}
+#toast{position:fixed;top:calc(64px + var(--sat));left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid rgba(245,158,11,.5);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:92vw;text-align:center}
+#toast.on{opacity:1}
+pre{margin:0;overflow-x:auto;font-size:11px;line-height:1.55;white-space:pre}
+.job{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}
+.job div.t{flex:1;min-width:0}.job b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.job small{color:var(--mut);font:10px ui-monospace,monospace}
+.job button{min-height:38px;padding:4px 12px;font-size:12px}
+.kv{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;color:var(--mut)}.kv b{color:var(--tx);font-family:ui-monospace,monospace}
+@media (max-width:380px){.grid3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>GearShaper Pro <small style="display:inline;color:#f59e0b">DIN 1829</small></h1><small>Vargel çakısı tasarım &amp; kinematik kontrol</small></div>
+  <span id="pill" class="pill ok">…</span>
+</header>
+<main>
+<section id="t_des" class="tab on">
+  <div id="sum" class="card"></div>
+
+  <div class="card">
+    <h2>Çakı</h2>
+    <label>Çakı diş sayısı z0 (★ = z2 ile aralarında asal)</label>
+    <div class="row"><button class="fix" id="zm" style="min-width:56px">−1</button><input id="i_z0" type="text" inputmode="numeric" style="text-align:center;font-weight:700"><button class="fix" id="zp" style="min-width:56px">+1</button></div>
+    <div id="chips" class="chips"></div>
+    <div class="row" style="margin-top:6px"><button class="pri" id="btn-solve">Otomatik çöz</button><button class="sec" id="btn-scan">z0'ları tara</button></div>
+    <p class="note">Otomatik çöz: seçili z0 için da0 ve x0'ı tarar, 8 kapıyı sağlayıp bileme ömrünü en uzun yapan çifti seçer. Çözüm yoksa en az kötü uzlaşmayı yazar.</p>
+    <h3>Çakı ölçüleri</h3>
+    <div id="cuf" class="grid3"></div>
+    <div class="kv"><span>ha0* (türetilen)</span><b id="ha0"></b></div>
+    <div class="kv"><span>Bileme ömrü Δb</span><b id="dB"></b></div>
+    <p class="note">Mevcut bir takımı denetlemek için z0, da0 ve x0'ı ölçülen değerlerle girin; “Kontrol” sekmesi kapıları gösterir.</p>
+  </div>
+
+  <div class="card">
+    <h2>Sonuçlar</h2>
+    <table><thead><tr><th>Parametre</th><th>Yeni</th><th>Bilenmiş</th></tr></thead><tbody id="res"></tbody></table>
+    <div class="kv" style="margin-top:6px"><span>Hedef diş dibi df2,req</span><b id="df2req"></b></div>
+  </div>
+
+  <div class="card">
+    <details open><summary>İş parçası &amp; takım referansı</summary>
+      <div class="grid" style="margin-top:6px">
+        <div><label for="gtype">Dişli tipi</label><select id="gtype"><option value="internal">İç düz dişli</option><option value="external">Dış düz dişli</option></select></div>
+        <div id="convrow"><label for="conv">x2 işaret kuralı (iç dişli)</label><select id="conv"><option value="space">Boşluk esaslı: x2&lt;0 → dar boşluk</option><option value="tooth">DIN diş kalınlığı: x2&lt;0 → geniş boşluk</option></select></div>
+      </div>
+      <div id="wpf" class="grid" style="margin-top:10px"></div>
+      <div class="kv"><span>Taşlama öncesi x2</span><b id="x2pre"></b></div>
+      <p class="note">İç dişlide x2'nin işareti iki ayrı biçimde kullanılır. Çizimdeki da2/df2 ve tolerans değerlerinizle uyuşan kuralı seçin; sonuçlar buna göre değişir.</p>
+      <button class="dng" id="btn-reset" style="margin-top:10px;width:100%">Örnek işe sıfırla</button>
+    </details>
+  </div>
+</section>
+
+<section id="t_kin" class="tab">
+  <div class="card"><h2>Kinematik girişim &amp; imalat uygunluğu</h2><p class="note" style="margin:0">Her kapı yeni (da0,max) ve bilenmiş (da0,min) durum için ayrı hesaplanır. Marj ≥ 0 ise kapı geçer.</p></div>
+  <div id="gates"></div>
+</section>
+
+<section id="t_sim" class="tab">
+  <div class="card">
+    <div class="row" style="margin-bottom:10px"><button id="sn" class="pri">Yeni</button><button id="sw">Bilenmiş</button></div>
+    <div id="cv-wrap"><canvas id="cv"></canvas><div id="hud"></div></div>
+    <p class="note">Yeşil kesik çizgi hedef diş dibi, amber/kırmızı kesilen diş dibi. Parmakla sürükleyerek yuvarlanma açısını değiştirin.</p>
+    <div class="grid" style="margin-top:8px">
+      <div><label>Yakınlaştırma <b id="lz" class="num"></b></label><input id="zoom" type="range" min="1" max="6" step="0.1" value="3.8"></div>
+      <div><label>Yuvarlanma φ <b id="lr" class="num"></b></label><input id="roll" type="range" min="-20" max="20" step="0.5" value="0"></div>
+    </div>
+  </div>
+</section>
+
+<section id="t_card" class="tab">
+  <div class="grid"><button class="pri" id="b-copy">Kopyala</button><button class="sec" id="b-share">Paylaş</button></div>
+  <button id="b-json" style="width:100%;margin-top:8px">JSON indir</button>
+  <div class="card" style="margin-top:12px"><h2>İmalat kartı</h2><div class="box"><pre id="spec"></pre></div></div>
+  <div class="card"><h2>Kayıtlı reçeteler (cihazda)</h2>
+    <div class="row"><input id="jname" type="text" placeholder="Örn: Z44 M7 iç dişli"><button class="sec fix" id="b-save">Kaydet</button></div>
+    <div id="jobs"></div></div>
+</section>
+</main>
+<nav>
+  <button data-t="t_des" class="on"><span class="i">⚙︎</span>Tasarım</button>
+  <button data-t="t_kin"><span class="i">✓</span>Kontrol<i class="dot" id="navdot"></i></button>
+  <button data-t="t_sim"><span class="i">◎</span>Simülasyon</button>
+  <button data-t="t_card"><span class="i">▤</span>Kart</button>
+</nav>
+<div id="toast"></div>
+<script>/* GearShaper Pro — hesap motoru (v4). Saf fonksiyonlar, DOM yok. */
+var GS = (function () {
+  var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  function inv(a) { return Math.tan(a) - a; }
+  function invInv(y) {
+    if (!(y > 0)) return { alpha: 0, ok: false };
+    var a = Math.pow(3 * y, 1 / 3);
+    if (a > 1.2) a = 1.2;
+    for (var i = 0; i < 60; i++) {
+      var t = Math.tan(a), f = t - a - y, df = Math.max(t * t, 1e-10);
+      var na = a - f / df;
+      if (!(na > 0)) na = a / 2;
+      if (na > 1.5) na = 1.5;
+      if (Math.abs(na - a) < 1e-14) { a = na; break; }
+      a = na;
+    }
+    var ok = Math.abs(inv(a) - y) < 1e-9;
+    return { alpha: a, ok: ok };
+  }
+  function gcd(a, b) { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) { var t = b; b = a % b; a = t; } return a; }
+  function dms(deg) {
+    var sg = deg < 0 ? '-' : '', t = Math.round(Math.abs(deg) * 3600);
+    var d = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    return sg + d + '° ' + (m < 10 ? '0' : '') + m + "' " + (s < 10 ? '0' : '') + s + '"';
+  }
+
+  /* x2 işaret kuralı (yalnız iç dişli):
+     'space' : e2 = m(π/2 + 2·x2·tanα)  -> x2<0 : DAR boşluk (kalın diş)
+     'tooth' : s2 = m(π/2 + 2·x2·tanα)  -> x2<0 : GENİŞ boşluk (DIN diş kalınlığı) */
+  function prep(p) {
+    var t = Math.tan(p.alphaN * D2R), internal = p.gearType === 'internal';
+    var sgn = (internal && p.conv === 'space') ? +1 : -1;
+    var e2Fin = p.m * (Math.PI / 2 + sgn * 2 * p.x2 * t);
+    var e2Pre = e2Fin - 2 * p.q / Math.cos(p.alphaN * D2R);
+    var x2Pre = sgn * (e2Pre / p.m - Math.PI / 2) / (2 * t);
+    var df2Req = internal ? p.da2 + 2 * p.hr : p.da2 - 2 * p.hr;
+    var aN = p.alphaN * D2R;
+    var dNf2 = internal ? p.da2 + 0.30 * p.m
+      : Math.max(p.m * p.z2 * Math.cos(aN) + 0.2 * p.m, df2Req + 0.45 * p.m);
+    return { aN: aN, e2Fin: e2Fin, e2Pre: e2Pre, x2Pre: x2Pre, df2Req: df2Req, dNf2: dNf2,
+      pr: p.q + p.dpr, sa0Req: p.kSa * p.m };
+  }
+
+  function evaluate(p, wp, z0, da0, x0) {
+    var internal = p.gearType === 'internal', m = p.m, z2 = p.z2, aN = wp.aN, t = Math.tan(aN);
+    var d2 = m * z2, db2 = d2 * Math.cos(aN), d0 = m * z0, db0 = d0 * Math.cos(aN);
+    var s0 = m * (Math.PI / 2 + 2 * x0 * t);
+    var dz = internal ? (z2 - z0) : (z2 + z0);
+    var invAw = inv(aN) + (internal ? (wp.e2Pre - s0) : (s0 - wp.e2Pre)) / (m * dz);
+    var iv = invInv(invAw), aW = iv.alpha, lock = !iv.ok;
+    var aw = lock ? 0 : m * (dz / 2) * Math.cos(aN) / Math.cos(aW);
+    var df2Cut = internal ? 2 * aw + da0 : 2 * aw - da0;
+    var rootD = internal ? df2Cut - wp.df2Req : wp.df2Req - df2Cut;
+    var df0 = d0 - 2 * m * (1.25 - x0);
+    var dFf0 = Math.max(db0 + 0.1 * m, df0 + 0.65 * m);
+
+    var tipMargin = -999, loa = -999, dcTip = -999;
+    if (!lock && aw > 0) {
+      var rb2 = db2 / 2, rb0 = db0 / 2;
+      if (internal) {
+        var rT2 = p.da2 / 2, aT2 = Math.acos(Math.min(0.999999, rb2 / Math.max(rb2 + 1e-6, rT2)));
+        loa = rb2 * Math.tan(aT2) - (rb2 - rb0) * Math.tan(aW);
+        if (loa > 0) { dcTip = 2 * Math.sqrt(rb0 * rb0 + loa * loa); tipMargin = dcTip - dFf0; }
+      } else {
+        var aT0 = Math.acos(Math.min(0.999999, rb0 / Math.max(rb0 + 1e-6, da0 / 2)));
+        var t0T2 = (rb2 + rb0) * Math.tan(aW) - rb0 * Math.tan(aT0);
+        loa = t0T2;
+        if (t0T2 > 0) { dcTip = 2 * Math.sqrt(rb2 * rb2 + t0T2 * t0T2); tipMargin = wp.dNf2 - dcTip; }
+      }
+    }
+    var dProt = Math.max(db0 + 0.1 * m, da0 - 2 * p.hpr0), protM = 99;
+    if (internal && !lock && aw > 0 && dProt > db0) {
+      var rb2b = db2 / 2, rb0b = db0 / 2, aP = Math.acos(Math.min(0.999999, rb0b / (dProt / 2)));
+      var t0P = rb0b * Math.tan(aP), t2P = (rb2b - rb0b) * Math.tan(aW) + t0P;
+      protM = 2 * Math.sqrt(rb2b * rb2b + t2P * t2P) - wp.dNf2;
+    }
+    var c0 = internal ? (((p.da2 - 2 * aw) - df0) / 2) : (aw - (p.da2 + df0) / 2);
+    var wall = (df0 - p.dB) / 2, slender = p.F / d0;
+
+    var sa0 = -999, sa0Inv = -999;
+    if (da0 > db0 + 1e-6 && s0 > 0.2 * m) {
+      var cA = Math.min(0.999999, Math.max(-0.999999, db0 / da0));
+      sa0Inv = da0 * (s0 / d0 + inv(aN) - inv(Math.acos(cA)));
+      sa0 = sa0Inv - 2 * wp.pr;
+    }
+    var troch = 99;
+    if (internal && !lock && aw > 0 && sa0 > 0) {
+      var ra2 = p.da2 / 2, ra0 = da0 / 2;
+      var cT0 = (ra2 * ra2 - aw * aw - ra0 * ra0) / (2 * aw * ra0);
+      var cT2 = (ra2 * ra2 + aw * aw - ra0 * ra0) / (2 * aw * ra2);
+      if (Math.abs(cT0) < 1 && Math.abs(cT2) < 1) {
+        var th0 = Math.acos(cT0), th2 = Math.acos(cT2);
+        var aA2 = Math.acos(Math.min(1, db2 / p.da2));
+        var psiS = wp.e2Pre / d2 + inv(aN) - inv(aA2);
+        var psiT = Math.max(0, sa0Inv / (2 * ra0));
+        troch = (th2 * (z2 / z0) - th0 + psiS * (z2 / z0) - psiT) * ra0;
+      }
+    }
+    var iM = inv(aN) + s0 / d0 + p.Dm0 / db0 - Math.PI / z0;
+    var aM = invInv(iM).alpha, dM0 = db0 / Math.cos(aM);
+    var MdK = (z0 % 2 === 1) ? dM0 * Math.cos((90 / z0) * D2R) + p.Dm0 : dM0 + p.Dm0;
+    var k0 = Math.max(2, Math.round(z0 * (p.alphaN / 180) + 0.5));
+    var Wk0 = m * Math.cos(aN) * (Math.PI * (k0 - 0.5) + z0 * inv(aN)) + 2 * x0 * m * Math.sin(aN);
+
+    /* 8 kapı: marj >= 0 ise geçer. Ölçek: normalize skor için. */
+    var g = [
+      { id: 'sa0',  ad: 'Uç kalınlığı sa0',        m: sa0 - wp.sa0Req, sc: 0.5 },
+      { id: 'kok',  ad: 'Diş dibi erişimi',        m: Math.min(rootD + 0.02, 0.5 * m - rootD), sc: 0.5 },
+      { id: 'bas',  ad: 'Diş başı involüt ulaşımı', m: (loa > 0 ? tipMargin : -999) - 0.15, sc: 1 },
+      { id: 'prot', ad: 'Protuberans içerme',      m: internal ? protM - 0.10 : 99, sc: 1 },
+      { id: 'aw',   ad: 'αw ve trochoid',          m: lock ? -999 : Math.min(aW * R2D - 6, troch - 0.15), sc: 1 },
+      { id: 'tt',   ad: 'Tepe-kök boşluğu',        m: internal ? Math.min((p.da2 - 2 * aw) - df0 - 0.001, c0 - 0.10 * m) : c0 - 0.15 * m, sc: 1 },
+      { id: 'govde',ad: 'Gövde et kalınlığı, F/d0', m: Math.min(wall - 1.2 * m, (0.85 - slender) * 20), sc: 3 },
+      { id: 'alk',  ad: 'Boşluk açısı αk',         m: p.alphaK - 4.5, sc: 1 }
+    ];
+    var ok = true, score = Infinity;
+    for (var i = 0; i < g.length; i++) { var v = g[i].m / g[i].sc; if (g[i].m < -1e-6) ok = false; if (v < score) score = v; }
+    return { z0: z0, da0: da0, x0: x0, d0: d0, db0: db0, d2: d2, db2: db2, s0: s0, aW: aW, alphaWDeg: aW * R2D,
+      lock: lock, aw: aw, df2Req: wp.df2Req, df2Cut: df2Cut, rootD: rootD, df0: df0, dFf0: dFf0, c0: c0,
+      wall: wall, slender: slender, sa0: sa0, sa0Inv: sa0Inv, tipMargin: tipMargin, dcTip: dcTip, protM: protM,
+      troch: troch, MdK: MdK, k0: k0, Wk0: Wk0, gates: g, ok: ok, score: score };
+  }
+
+  function x0From(p, z0, da0, ha0) { return (da0 - p.m * z0) / (2 * p.m) - ha0; }
+
+  /* z0 başına: (da0, ha0*) ızgarasında en uzun bileme ömürlü uygun çözümü ara. */
+  function solveForZ0(p, wp, z0, fine) {
+    var m = p.m, d0 = m * z0, stepD = fine ? 0.04 : 0.12, stepH = fine ? 0.01 : 0.03;
+    var best = null, bestInfeas = null;
+    for (var h = 1.15; h <= 1.5001; h += stepH) {
+      for (var da = d0 + 1.4; da <= d0 + 4.5 * m; da += stepD) {
+        var x0 = x0From(p, z0, da, h), e = evaluate(p, wp, z0, da, x0);
+        if (e.ok) {
+          // bileme ömrü: da0'ı azalt (ha0* sabit) — geçerli kaldığı en küçük çap
+          var dmin = da;
+          for (var d = da - 0.04; d >= d0 + 1.0; d -= 0.04) {
+            var ew = evaluate(p, wp, z0, d, x0From(p, z0, d, h));
+            if (!ew.ok) break; dmin = d;
+          }
+          var life = (da - dmin);
+          if (!best || life > best.life + 1e-9 || (Math.abs(life - best.life) < 1e-9 && e.score > best.e.score))
+            best = { h: h, da0max: da, da0min: dmin, life: life, e: e };
+        } else if (!bestInfeas || e.score > bestInfeas.e.score) {
+          bestInfeas = { h: h, da0max: da, da0min: da, life: 0, e: e };
+        }
+      }
+    }
+    return { feasible: !!best, best: best || bestInfeas };
+  }
+
+  function design(p) {
+    var wp = prep(p), d0 = p.m * p.z0;
+    var ha0 = (p.da0max - d0) / (2 * p.m) - p.x0;
+    var nw = evaluate(p, wp, p.z0, p.da0max, p.x0);
+    var xw = x0From(p, p.z0, p.da0min, ha0);
+    var wn = evaluate(p, wp, p.z0, p.da0min, xw);
+    var aN = wp.aN, aK = p.alphaK * D2R, gm = p.gamma * D2R;
+    var dDa = Math.max(0, p.da0max - p.da0min);
+    return { p: p, wp: wp, ha0: ha0, nw: nw, wn: wn,
+      alphaG0: Math.atan(Math.tan(aN) * Math.cos(gm) - Math.tan(aK) * Math.sin(gm)) * R2D,
+      alphaS0: Math.atan(Math.tan(aK) * Math.tan(aN)) * R2D,
+      deltaB: aK > 0 ? dDa / (2 * Math.tan(aK)) : 0, cd: gcd(p.z2, p.z0),
+      deltaZ: p.gearType === 'internal' ? p.z2 - p.z0 : p.z2 + p.z0 };
+  }
+
+  return { inv: inv, invInv: invInv, gcd: gcd, dms: dms, prep: prep, evaluate: evaluate, x0From: x0From,
+    solveForZ0: solveForZ0, design: design, D2R: D2R, R2D: R2D };
+})();
+if (false && typeof module !== 'undefined') module.exports = GS;
+</script>
+<script>/* GearShaper Pro — arayüz (v4) */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'gsp_state_v4', JOBS = 'gsp_jobs_v4';
+  var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
+    F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40,
+    z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
+  var S = load(KEY, DEF), D = null, simNew = true, zScan = {};
+  var WPF = [['m', 'Modül m (mm)', 'dec'], ['z2', 'İş diş sayısı z2', 'int'], ['alphaN', 'Kavrama açısı αn (°)', 'dec'],
+    ['x2', 'Profil kaydırma x2', 'dec'], ['da2', 'Diş üstü çapı da2 (mm)', 'dec'], ['hr', 'Diş yüksekliği hr (mm)', 'dec'],
+    ['F', 'Genişlik F (mm)', 'dec'], ['q', 'Taşlama payı q (mm)', 'dec'], ['dpr', 'Ek pay Δpr (mm)', 'dec'],
+    ['hpr0', 'Protuberans boyu hpr0', 'dec'], ['gamma', 'Talaş açısı γ (°)', 'dec'], ['alphaK', 'Boşluk açısı αk (°)', 'dec'],
+    ['dB', 'Bağlama deliği dB (mm)', 'dec'], ['Dm0', 'Ölçü pimi Dm0 (mm)', 'dec'], ['kSa', 'Min. uç katsayısı k_sa', 'dec'],
+    ['H', 'Kalan çakı yüksekliği H (mm)', 'dec']];
+  var CF = [['da0max', 'da0 yeni (mm)'], ['x0', 'x0 yeni'], ['da0min', 'da0 bilenmiş (mm)']];
+  var LIM = { m: [0.5, 50], z2: [12, 400], alphaN: [10, 35], da2: [10, 5000], hr: [1, 100], F: [1, 1000], q: [0, 5], dpr: [0, 5],
+    hpr0: [0, 20], gamma: [-10, 30], alphaK: [0.5, 15], dB: [5, 2000], Dm0: [1, 100], kSa: [0.1, 0.5], H: [1, 500], x2: [-3, 3] };
+
+  function load(k, d) { try { var o = JSON.parse(localStorage.getItem(k)); if (o && typeof o === 'object') return Object.assign({}, d, o); } catch (e) {} return Object.assign({}, d); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function num(v) { var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : NaN; }
+  function f(v, n) { return isFinite(v) && v > -900 ? v.toFixed(n) : '—'; }
+  function sg(v, n) { return isFinite(v) && v > -900 ? (v >= 0 ? '+' : '') + v.toFixed(n) : '—'; }
+  var tt;
+  function toast(t) { var e = $('toast'); e.textContent = t; e.className = 'on'; clearTimeout(tt); tt = setTimeout(function () { e.className = ''; }, 2600); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---------- form kurulumu ---------- */
+  function field(id, label, val) {
+    return '<div><label for="i_' + id + '">' + label + '</label><input id="i_' + id + '" data-k="' + id + '" type="text" inputmode="decimal" autocomplete="off" value="' + val + '"></div>';
+  }
+  function buildForms() {
+    $('wpf').innerHTML = WPF.map(function (r) { return field(r[0], r[1], S[r[0]]); }).join('');
+    $('cuf').innerHTML = CF.map(function (r) { return field(r[0], r[1], S[r[0]]); }).join('');
+    $('gtype').value = S.gearType; $('conv').value = S.conv; $('i_z0').value = S.z0;
+    Array.prototype.forEach.call(document.querySelectorAll('input[data-k]'), function (el) {
+      el.addEventListener('change', function () { onField(el); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+      el.addEventListener('focus', function () { try { el.select(); } catch (e) {} });
+    });
+  }
+  function onField(el) {
+    var k = el.getAttribute('data-k'), v = num(el.value);
+    if (!isFinite(v)) { toast('Geçersiz sayı'); el.value = S[k]; return; }
+    if (k === 'z2' || k === 'z0') v = Math.round(v);
+    var l = LIM[k]; if (l && (v < l[0] || v > l[1])) { v = Math.min(l[1], Math.max(l[0], v)); toast(k + ' sınırlandı: ' + l[0] + '…' + l[1]); }
+    if (k === 'z0' && v < 8) { v = 8; toast('z0 en az 8'); }
+    S[k] = v; el.value = v; zScan = {}; save(); render();
+  }
+  function syncInputs() {
+    ['da0max', 'x0', 'da0min'].forEach(function (k) { $('i_' + k).value = (+S[k]).toFixed(k === 'x0' ? 4 : 2); });
+    $('i_z0').value = S.z0;
+  }
+
+  /* ---------- hesap + render ---------- */
+  function render() {
+    D = GS.design(S);
+    var N = D.nw, W = D.wn, p = S, wp = D.wp;
+    var failN = N.gates.filter(function (g) { return g.m < -1e-6; }), failW = W.gates.filter(function (g) { return g.m < -1e-6; });
+    var status = (failN.length || failW.length) ? 'bad' : 'ok';
+    var extraWarn = [];
+    if (D.deltaZ < (p.alphaN >= 24 ? 12 : p.alphaN >= 19 ? 15 : 22) && p.gearType === 'internal') extraWarn.push('Δz küçük');
+    if (p.da0min > p.da0max) extraWarn.push('da0 bil. > yeni');
+    if (D.cd !== 1) extraWarn.push('EBOB=' + D.cd);
+    if (p.H < 18) extraWarn.push('Çakı boyu H<18');
+    if (status === 'ok' && extraWarn.length) status = 'warn';
+    var pill = $('pill');
+    pill.className = 'pill ' + status;
+    pill.textContent = status === 'ok' ? 'UYGUN' : status === 'warn' ? 'UYARI' : 'UYGUN DEĞİL';
+    $('navdot').style.display = status === 'bad' ? 'block' : 'none';
+
+    var sum = $('sum'), names = {};
+    failN.forEach(function (g) { names[g.ad] = 'yeni'; });
+    failW.forEach(function (g) { names[g.ad] = names[g.ad] ? 'yeni+bil.' : 'bilenmiş'; });
+    var list = Object.keys(names);
+    sum.className = 'card';
+    sum.style.borderColor = status === 'ok' ? 'rgba(52,211,153,.45)' : status === 'warn' ? 'rgba(245,158,11,.5)' : 'rgba(251,113,133,.5)';
+    sum.innerHTML = status === 'ok'
+      ? '<b style="color:var(--ok)">8/8 kapı sağlandı</b> (yeni ve bilenmiş). Bileme ömrü Δb = ' + f(D.deltaB, 2) + ' mm.'
+      : (list.length ? '<b style="color:var(--bad)">' + list.length + ' kapı başarısız:</b> ' + list.map(function (n) { return esc(n) + ' (' + names[n] + ')'; }).join(', ') + '.'
+        : '<b style="color:var(--amb)">Uyarılar:</b> ' + extraWarn.join(', ') + '.')
+      + (list.length ? ' <span style="color:var(--mut)">“Otomatik çöz” ile bu z0 için en iyi uzlaşmayı ara.</span>' : '');
+
+    $('ha0').textContent = f(D.ha0, 3) + ' ·m = ' + f(D.ha0 * p.m, 2) + ' mm';
+    $('dB').textContent = f(D.deltaB, 2) + ' mm';
+    $('x2pre').textContent = f(wp.x2Pre, 4) + ' (e2Pre=' + f(wp.e2Pre, 3) + ')';
+    $('convrow').style.display = p.gearType === 'internal' ? 'block' : 'none';
+    syncInputs();
+    renderChips();
+
+    var rows = [
+      ['da0', f(N.da0, 2), f(W.da0, 2)], ['x0', sg(N.x0, 4), sg(W.x0, 4)],
+      ['αw (°)', N.lock ? 'KİLİTLİ' : f(N.alphaWDeg, 2), W.lock ? 'KİLİTLİ' : f(W.alphaWDeg, 2)],
+      ['aw (mm)', f(N.aw, 3), f(W.aw, 3)], ['df0 (mm)', f(N.df0, 2), f(W.df0, 2)],
+      ['df2,cut (mm)', f(N.df2Cut, 2), f(W.df2Cut, 2), N.rootD < -0.02, W.rootD < -0.02],
+      ['Kök farkı (mm)', sg(N.rootD, 2), sg(W.rootD, 2), N.rootD < -0.02, W.rootD < -0.02],
+      ['s0 (mm)', f(N.s0, 3), f(W.s0, 3)], ['sa0 (mm)', f(N.sa0, 2), f(W.sa0, 2), N.sa0 < wp.sa0Req - 1e-6, W.sa0 < wp.sa0Req - 1e-6],
+      ['Diş başı payı', sg(N.tipMargin, 2), sg(W.tipMargin, 2), N.tipMargin < 0.15, W.tipMargin < 0.15],
+      ['c0 (mm)', f(N.c0, 2), f(W.c0, 2)], ['Et kal. (mm)', f(N.wall, 2), f(W.wall, 2)],
+      ['MdK Ø' + p.Dm0, f(N.MdK, 3), f(W.MdK, 3)], ['Wk0 (k=' + N.k0 + ')', f(N.Wk0, 2), f(W.Wk0, 2)]
+    ];
+    $('res').innerHTML = rows.map(function (r) {
+      return '<tr><td>' + r[0] + '</td><td class="n' + (r[3] ? ' bad' : '') + '">' + r[1] + '</td><td class="w' + (r[4] ? ' bad' : '') + '">' + r[2] + '</td></tr>';
+    }).join('');
+    $('df2req').textContent = f(wp.df2Req, 3) + ' mm';
+
+    renderGates(extraWarn);
+    $('spec').textContent = specText();
+    if ($('t_sim').classList.contains('on')) draw();
+  }
+
+  function gateText(g, e) {
+    var m = g.m, v = {
+      sa0: 'sa0 = ' + f(e.sa0, 2) + ' mm (min ' + f(D.wp.sa0Req, 2) + ')',
+      kok: 'df2,cut ' + f(e.df2Cut, 2) + ' / hedef ' + f(e.df2Req, 2) + ' (fark ' + sg(e.rootD, 2) + ' mm)',
+      bas: 'dc0 ' + f(e.dcTip, 2) + ' · dFf0 ' + f(e.dFf0, 2) + ' · pay ' + sg(e.tipMargin, 2),
+      prot: 'Protuberans payı ' + (S.gearType === 'internal' ? sg(e.protM, 2) : 'n/a (dış dişli)'),
+      aw: 'αw = ' + (e.lock ? 'KİLİTLİ' : f(e.alphaWDeg, 2) + '°') + ' · trochoid ' + (e.troch > 50 ? 'n/a' : f(e.troch, 2) + ' mm'),
+      tt: 'c0 = ' + f(e.c0, 2) + ' mm',
+      govde: 'Et ' + f(e.wall, 2) + ' mm · F/d0 ' + f(e.slender, 2),
+      alk: 'αk = ' + f(S.alphaK, 1) + '° (min 4.5°)'
+    };
+    return v[g.id];
+  }
+  function renderGates(extra) {
+    var html = '';
+    D.nw.gates.forEach(function (g, i) {
+      var gw = D.wn.gates[i];
+      var st = (g.m < -1e-6 || gw.m < -1e-6) ? 'fail' : 'pass';
+      html += '<div class="gate ' + st + '"><span class="tag ' + st + '">' + (st === 'fail' ? 'HATA' : 'UYGUN') + '</span><b>' + (i + 1) + '. ' + g.ad + '</b>' +
+        '<div class="m">Yeni: ' + gateText(g, D.nw) + '</div><div class="m" style="color:var(--amb)">Bil.: ' + gateText(gw, D.wn) + '</div>' +
+        '<p>Marj yeni ' + sg(g.m, 2) + ' · bilenmiş ' + sg(gw.m, 2) + '</p></div>';
+    });
+    var dzMin = S.alphaN >= 24 ? 12 : S.alphaN >= 19 ? 15 : 22;
+    html += '<div class="gate ' + (D.cd === 1 ? 'pass' : 'warn') + '"><span class="tag ' + (D.cd === 1 ? 'pass' : 'warn') + '">' + (D.cd === 1 ? 'UYGUN' : 'DİKKAT') + '</span><b>Asal diş (EBOB z0,z2)</b><div class="m">EBOB(' + S.z0 + ',' + S.z2 + ') = ' + D.cd + '</div><p>EBOB=1 ise her çakı dişi tüm iş dişlerini sırayla keser (bölme hatası dağılır).</p></div>';
+    if (S.gearType === 'internal') html += '<div class="gate ' + (D.deltaZ >= dzMin ? 'pass' : 'warn') + '"><span class="tag ' + (D.deltaZ >= dzMin ? 'pass' : 'warn') + '">' + (D.deltaZ >= dzMin ? 'UYGUN' : 'DİKKAT') + '</span><b>Diş farkı Δz = z2 − z0</b><div class="m">' + D.deltaZ + ' (min ' + dzMin + ')</div></div>';
+    html += '<div class="gate ' + (S.H >= 18 ? 'pass' : 'warn') + '"><span class="tag ' + (S.H >= 18 ? 'pass' : 'warn') + '">' + (S.H >= 18 ? 'UYGUN' : 'DİKKAT') + '</span><b>Kalan çakı yüksekliği H</b><div class="m">' + f(S.H, 1) + ' mm (uyarı eşiği 18 mm)</div></div>';
+    $('gates').innerHTML = html;
+  }
+
+  /* ---------- z0 listesi / çözücü ---------- */
+  function renderChips() {
+    var lo = Math.max(12, Math.ceil(1.8 / Math.pow(Math.sin(S.alphaN * GS.D2R), 2))), hi = S.gearType === 'internal' ? S.z2 - 8 : Math.round(S.z2 * 1.25);
+    var h = '';
+    for (var z = hi; z >= lo; z--) {
+      var cls = 'chip' + (z === S.z0 ? ' act' : (zScan[z] === 1 ? ' good' : zScan[z] === 2 ? ' near' : ''));
+      h += '<button class="' + cls + '" data-z="' + z + '">' + z + (GS.gcd(z, S.z2) === 1 ? '★' : '') + '</button>';
+    }
+    $('chips').innerHTML = h;
+  }
+  function scanAll() {
+    var wp = GS.prep(S), lo = Math.max(12, Math.ceil(1.8 / Math.pow(Math.sin(S.alphaN * GS.D2R), 2))), hi = S.gearType === 'internal' ? S.z2 - 8 : Math.round(S.z2 * 1.25), any = 0;
+    zScan = {};
+    for (var z = lo; z <= hi; z++) { var r = GS.solveForZ0(S, wp, z, false); zScan[z] = r.feasible ? 1 : (r.best.e.score > -0.3 ? 2 : 0); if (r.feasible) any++; }
+    renderChips();
+    toast(any ? any + ' z0 değeri uygun (yeşil)' : 'Hiçbir z0 uygun değil (turuncu = sınıra yakın)');
+  }
+  function solve() {
+    var t0 = Date.now(), wp = GS.prep(S), r = GS.solveForZ0(S, wp, S.z0, true), b = r.best;
+    S.da0max = +b.da0max.toFixed(2); S.da0min = +b.da0min.toFixed(2); S.x0 = +b.e.x0.toFixed(4);
+    save(); render();
+    var fails = b.e.gates.filter(function (g) { return g.m < -1e-6; }).map(function (g) { return g.ad + ' ' + sg(g.m, 2); });
+    toast(r.feasible ? 'Uygun çözüm: da0 ' + S.da0max + ' → ' + S.da0min + ' (Δb ' + f(D.deltaB, 1) + ' mm)' : 'Uygun çözüm yok. En iyi uzlaşma: ' + fails.join(', '));
+    return Date.now() - t0;
+  }
+
+  /* ---------- simülasyon ---------- */
+  function flank(ctx, rb, r1, r2, base, dir, n) {
+    for (var i = 0; i <= n; i++) {
+      var r = r1 + (r2 - r1) * i / n, a = Math.acos(Math.min(1, rb / r)), th = base + dir * GS.inv(a);
+      ctx.lineTo(r * Math.cos(th), r * Math.sin(th));
+    }
+  }
+  function thAt(rb, r, base, dir) { return base + dir * GS.inv(Math.acos(Math.min(1, rb / r))); }
+  function draw() {
+    var cv = $('cv'), wr = $('cv-wrap'), dpr = window.devicePixelRatio || 1, W = wr.clientWidth, H = wr.clientHeight;
+    if (!W || !H || !D) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, W, H);
+    var st = simNew ? D.nw : D.wn, p = S, wp = D.wp, internal = p.gearType === 'internal';
+    var zoom = num($('zoom').value) || 3.8, roll = num($('roll').value) || 0;
+    $('lz').textContent = zoom.toFixed(1) + 'x'; $('lr').textContent = roll.toFixed(1) + '°';
+    $('hud').innerHTML = 'aw <b style="color:#f59e0b">' + f(st.aw, 3) + '</b> mm<br>da0 <b style="color:#38bdf8">' + f(st.da0, 2) + '</b> mm<br>' +
+      (st.rootD < -0.02 ? '<b style="color:#fb7185">Kök ' + sg(st.rootD, 2) + ' mm (sığ)</b>' : '<b style="color:#34d399">Kök erişimi tamam</b>');
+    var roll0 = roll * GS.D2R, roll2 = (internal ? 1 : -1) * roll0 * p.z0 / p.z2;
+    var sc = (Math.min(W, H) / (p.m * 16)) * (zoom / 3.8);
+    var meshX = internal ? st.aw + st.da0 / 2 - p.hr * 0.45 : p.da2 / 2 - p.hr * 0.3;
+    ctx.save(); ctx.translate(W / 2 - meshX * sc, H / 2); ctx.scale(sc, sc);
+    var lw = 1 / sc, aN = wp.aN, iN = GS.inv(aN);
+    // iş parçası
+    var rb2 = st.db2 / 2, rt2 = p.da2 / 2, rr2 = st.df2Req / 2, pitch2 = 2 * Math.PI / p.z2, kk = Math.min(7, Math.floor(p.z2 / 2) - 1);
+    ctx.beginPath();
+    var first = true;
+    for (var k = -kk; k <= kk; k++) {
+      if (internal) {
+        var c = k * pitch2 + roll2, hb = wp.e2Pre / st.d2 + iN, rs = Math.max(rb2 + 1e-6, rt2);
+        var tl = thAt(rb2, rs, c - hb, 1);
+        if (first) { ctx.moveTo(rs * Math.cos(tl), rs * Math.sin(tl)); first = false; } else ctx.arc(0, 0, rs, lastA, tl, false);
+        flank(ctx, rb2, rs, rr2, c - hb, 1, 24);
+        var trL = thAt(rb2, rr2, c - hb, 1), trR = thAt(rb2, rr2, c + hb, -1);
+        ctx.arc(0, 0, rr2, trL, trR, false);
+        flank(ctx, rb2, rr2, rs, c + hb, -1, 24);
+        lastA = thAt(rb2, rs, c + hb, -1);
+      } else {
+        var cT = (k + 0.5) * pitch2 + roll2, s2 = Math.PI * p.m - wp.e2Pre, hbT = s2 / st.d2 + iN, rrs = Math.max(rb2 + 1e-6, rr2);
+        var tl2 = thAt(rb2, rrs, cT - hbT, 1);
+        if (first) { ctx.moveTo(rrs * Math.cos(tl2), rrs * Math.sin(tl2)); first = false; } else ctx.arc(0, 0, rrs, lastA, tl2, false);
+        flank(ctx, rb2, rrs, rt2, cT - hbT, 1, 24);
+        ctx.arc(0, 0, rt2, thAt(rb2, rt2, cT - hbT, 1), thAt(rb2, rt2, cT + hbT, -1), false);
+        flank(ctx, rb2, rt2, rrs, cT + hbT, -1, 24);
+        lastA = thAt(rb2, rrs, cT + hbT, -1);
+      }
+    }
+    var lastA; // eslint: hoisted
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2 * lw; ctx.stroke();
+    // hedef kök (yeşil) ve kesilen kök (amber)
+    ctx.setLineDash([4 * lw, 3 * lw]); ctx.lineWidth = 1.4 * lw;
+    ctx.beginPath(); ctx.arc(0, 0, rr2, -0.3, 0.3); ctx.strokeStyle = '#34d399'; ctx.stroke();
+    if (isFinite(st.df2Cut) && st.df2Cut > 0) { ctx.beginPath(); ctx.arc(0, 0, st.df2Cut / 2, -0.3, 0.3); ctx.strokeStyle = st.rootD < -0.02 ? '#fb7185' : '#f59e0b'; ctx.stroke(); }
+    ctx.setLineDash([]);
+    // çakı
+    ctx.save(); ctx.translate(st.aw, 0);
+    var rb0 = st.db0 / 2, rt0 = st.da0 / 2, rf0 = Math.max(st.df0 / 2, rb0 + 1e-6), pitch0 = 2 * Math.PI / p.z0, hb0 = st.s0 / st.d0 + iN, k0 = Math.min(6, Math.floor(p.z0 / 2) - 1), off = internal ? 0 : Math.PI, last0, f0 = true;
+    ctx.beginPath();
+    for (var j = -k0; j <= k0; j++) {
+      var c0 = j * pitch0 + roll0 + off, tL = thAt(rb0, rf0, c0 - hb0, 1);
+      if (f0) { ctx.moveTo(rf0 * Math.cos(tL), rf0 * Math.sin(tL)); f0 = false; } else ctx.arc(0, 0, rf0, last0, tL, false);
+      flank(ctx, rb0, rf0, rt0, c0 - hb0, 1, 22);
+      ctx.arc(0, 0, rt0, thAt(rb0, rt0, c0 - hb0, 1), thAt(rb0, rt0, c0 + hb0, -1), false);
+      flank(ctx, rb0, rt0, rf0, c0 + hb0, -1, 22);
+      last0 = thAt(rb0, rf0, c0 + hb0, -1);
+    }
+    ctx.fillStyle = 'rgba(245,158,11,.16)'; ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2 * lw; ctx.stroke();
+    ctx.restore(); ctx.restore();
+  }
+
+  /* ---------- imalat kartı / kayıt ---------- */
+  function specText() {
+    var p = S, N = D.nw, W = D.wn, wp = D.wp, sgn = function (v) { return (v >= 0 ? '+' : '') + v.toFixed(4); };
+    return [
+      '====================================================', '  GEARSHAPER PRO — DIN 1829 ÇAKI İMALAT KARTI', '====================================================',
+      'DİŞLİ TİPİ        : ' + (p.gearType === 'internal' ? 'İç düz (x2: ' + (p.conv === 'space' ? 'boşluk esaslı' : 'DIN diş kalınlığı') + ')' : 'Dış düz'),
+      'MODÜL m           : ' + p.m.toFixed(3) + ' mm', 'KAVRAMA AÇISI αn  : ' + p.alphaN.toFixed(2) + '°',
+      'İŞ z2 / x2        : ' + p.z2 + ' / ' + p.x2.toFixed(4) + '  (taşlama öncesi x2=' + wp.x2Pre.toFixed(4) + ')',
+      'İŞ da2 / df2      : ' + p.da2.toFixed(3) + ' / ' + wp.df2Req.toFixed(3) + ' mm', 'TAŞLAMA PAYI q   : ' + p.q.toFixed(2) + ' mm',
+      '----------------------------------------------------',
+      'ÇAKI z0           : ' + p.z0 + ' (EBOB=' + D.cd + ')', 'd0 / db0          : ' + N.d0.toFixed(3) + ' / ' + N.db0.toFixed(3) + ' mm',
+      'da0               : ' + N.da0.toFixed(2) + ' → ' + W.da0.toFixed(2) + ' mm', 'x0                : ' + sgn(N.x0) + ' → ' + sgn(W.x0),
+      'df0               : ' + N.df0.toFixed(2) + ' → ' + W.df0.toFixed(2) + ' mm', 'aw                : ' + N.aw.toFixed(3) + ' → ' + W.aw.toFixed(3) + ' mm',
+      's0                : ' + N.s0.toFixed(3) + ' → ' + W.s0.toFixed(3) + ' mm', 'sa0               : ' + f(N.sa0, 2) + ' → ' + f(W.sa0, 2) + ' mm',
+      'MdK (Ø' + p.Dm0.toFixed(2) + ')     : ' + N.MdK.toFixed(3) + ' / ' + W.MdK.toFixed(3) + ' mm', 'Wk0 (k=' + N.k0 + ')       : ' + N.Wk0.toFixed(2) + ' / ' + W.Wk0.toFixed(2) + ' mm',
+      '----------------------------------------------------',
+      'γ / αk            : ' + p.gamma.toFixed(1) + '° / ' + p.alphaK.toFixed(1) + '°', 'αg0               : ' + GS.dms(D.alphaG0), 'αs0               : ' + GS.dms(D.alphaS0),
+      'BİLEME ÖMRÜ Δb    : ' + D.deltaB.toFixed(2) + ' mm', 'PROTUBERANS pr/hpr0: ' + wp.pr.toFixed(2) + ' / ' + p.hpr0.toFixed(2) + ' mm',
+      'dB (et kalınlığı) : ' + p.dB.toFixed(2) + ' mm (' + N.wall.toFixed(2) + ' mm)',
+      'KAPILAR           : yeni ' + N.gates.filter(function (g) { return g.m >= -1e-6; }).length + '/8 · bilenmiş ' + W.gates.filter(function (g) { return g.m >= -1e-6; }).length + '/8',
+      '===================================================='].join('\n');
+  }
+  function copyText(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(function () { toast('Kopyalandı'); }, fb);
+    fb();
+    function fb() { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('Kopyalandı'); } catch (e) { toast('Kopyalanamadı'); } document.body.removeChild(a); }
+  }
+  function jobs() { try { var j = JSON.parse(localStorage.getItem(JOBS)); return Array.isArray(j) ? j : []; } catch (e) { return []; } }
+  function renderJobs() {
+    var box = $('jobs'), js = jobs(); box.textContent = '';
+    if (!js.length) { var e = document.createElement('p'); e.className = 'note'; e.textContent = 'Henüz kayıtlı reçete yok.'; box.appendChild(e); return; }
+    js.forEach(function (j) {
+      var d = document.createElement('div'); d.className = 'job';
+      var t = document.createElement('div'); t.className = 't';
+      var b = document.createElement('b'); b.textContent = j.title; var s = document.createElement('small'); s.textContent = j.date + ' · m=' + j.p.m + ' z2=' + j.p.z2 + ' z0=' + j.p.z0;
+      t.appendChild(b); t.appendChild(s);
+      var l = document.createElement('button'); l.className = 'sec'; l.textContent = 'Yükle'; l.onclick = function () { S = Object.assign({}, DEF, j.p); zScan = {}; save(); buildForms(); render(); tab('t_des'); toast('Yüklendi'); };
+      var x = document.createElement('button'); x.className = 'dng'; x.textContent = 'Sil'; x.onclick = function () { localStorage.setItem(JOBS, JSON.stringify(jobs().filter(function (q) { return q.id !== j.id; }))); renderJobs(); };
+      d.appendChild(t); d.appendChild(l); d.appendChild(x); box.appendChild(d);
+    });
+  }
+  function tab(id) {
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.classList.toggle('on', t.id === id); });
+    Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === id); });
+    window.scrollTo(0, 0);
+    if (id === 't_sim') requestAnimationFrame(draw);
+  }
+
+  /* ---------- bağlantılar ---------- */
+  function init() {
+    buildForms();
+    $('gtype').onchange = function () { S.gearType = this.value; zScan = {}; save(); render(); };
+    $('conv').onchange = function () { S.conv = this.value; zScan = {}; save(); render(); };
+    $('i_z0').addEventListener('change', function () { onField(this); });
+    $('zm').onclick = function () { S.z0 = Math.max(8, S.z0 - 1); save(); render(); };
+    $('zp').onclick = function () { S.z0 = S.z0 + 1; save(); render(); };
+    $('chips').onclick = function (e) { var z = e.target.getAttribute && e.target.getAttribute('data-z'); if (z) { S.z0 = +z; save(); render(); } };
+    $('btn-solve').onclick = solve; $('btn-scan').onclick = function () { setTimeout(scanAll, 20); toast('Taranıyor…'); };
+    $('btn-reset').onclick = function () { if (confirm('Tüm değerler örnek işe sıfırlansın mı?')) { S = Object.assign({}, DEF); zScan = {}; save(); buildForms(); render(); } };
+    Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { tab(b.getAttribute('data-t')); }; });
+    $('sn').onclick = function () { simNew = true; this.className = 'pri'; $('sw').className = ''; draw(); };
+    $('sw').onclick = function () { simNew = false; this.className = 'pri'; $('sn').className = ''; draw(); };
+    $('zoom').oninput = draw; $('roll').oninput = draw; window.addEventListener('resize', function () { if ($('t_sim').classList.contains('on')) draw(); });
+    var cvw = $('cv-wrap'), dragX = null;
+    cvw.addEventListener('pointerdown', function (e) { dragX = e.clientX; try { cvw.setPointerCapture(e.pointerId); } catch (x) {} });
+    cvw.addEventListener('pointermove', function (e) { if (dragX === null) return; var r = $('roll'); r.value = Math.max(-20, Math.min(20, num(r.value) + (e.clientX - dragX) * 0.08)); dragX = e.clientX; draw(); });
+    cvw.addEventListener('pointerup', function () { dragX = null; }); cvw.addEventListener('pointercancel', function () { dragX = null; });
+    $('b-copy').onclick = function () { copyText(specText()); };
+    $('b-share').onclick = function () { if (navigator.share) navigator.share({ title: 'GearShaper Pro imalat kartı', text: specText() }).catch(function () {}); else copyText(specText()); };
+    $('b-json').onclick = function () {
+      var bl = new Blob([JSON.stringify({ girdi: S, sonuc: { yeni: D.nw, bilenmis: D.wn, deltaB: D.deltaB } }, null, 2)], { type: 'application/json' }), u = URL.createObjectURL(bl), a = document.createElement('a');
+      a.href = u; a.download = 'GearShaper_M' + S.m + '_Z' + S.z2 + '_C' + S.z0 + '.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000);
+    };
+    $('b-save').onclick = function () {
+      var n = $('jname').value.trim() || ('M' + S.m + ' Z' + S.z2 + ' → Çakı Z' + S.z0), js = jobs();
+      js.unshift({ id: Date.now(), title: n, date: new Date().toLocaleDateString('tr-TR'), p: Object.assign({}, S) });
+      try { localStorage.setItem(JOBS, JSON.stringify(js.slice(0, 30))); $('jname').value = ''; renderJobs(); toast('Kaydedildi'); } catch (e) { toast('Hafıza dolu'); }
+    };
+    renderJobs(); render();
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+    window.GSAPP = { S: function () { return S; }, solve: solve, scanAll: scanAll, render: render, tab: tab };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
