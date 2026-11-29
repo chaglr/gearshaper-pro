@@ -109,12 +109,17 @@ pre{margin:0;overflow-x:auto;font-size:11px;line-height:1.55;white-space:pre}
  .printme h2{color:#000}.box{background:#fff!important;border:1px solid #888!important}
  pre{color:#000!important;font-size:9.5pt;white-space:pre-wrap}
 }
+
+.hr{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.hver{font-family:ui-monospace,monospace;color:#f59e0b;cursor:pointer}
+.hupd{display:none;min-height:32px!important;padding:4px 10px!important;font-size:12px!important;border-radius:999px!important;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(245,158,11,.25)}}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>GearShaper Pro <small style="display:inline;color:#f59e0b">DIN 1829</small></h1><small>Vargel çakısı tasarım &amp; kinematik kontrol</small></div>
-  <span id="pill" class="pill ok">…</span>
+  <div><h1>GearShaper Pro <small style="display:inline;color:#f59e0b">DIN 1829</small></h1><small>Vargel çakısı tasarım &amp; kontrol · <span id="hver" class="hver"></span></small></div>
+  <div class="hr"><button id="hupd" class="pri hupd">Güncelle</button><span id="pill" class="pill ok">…</span></div>
 </header>
 <main>
 <section id="t_des" class="tab on">
@@ -206,6 +211,10 @@ pre{margin:0;overflow-x:auto;font-size:11px;line-height:1.55;white-space:pre}
     <h3>Kapı eşikleri</h3><div id="thrf" class="grid3"></div>
     <p class="note">Turuncu kenarlı kutular varsayılandan farklıdır. Eşikler bu işle birlikte kaydedilir ve paylaşılır.</p>
     <button id="thr-reset" style="width:100%;margin-top:8px">Eşikleri varsayılana döndür</button>
+    <h3>Yedekleme</h3>
+    <p class="note" style="margin-top:0">Çakılar, reçeteler ve ayarlar yalnızca bu telefonda durur. Telefon değişirse veya uygulama silinirse kaybolmaması için ara sıra yedek alın (Dosyalar'a kaydedin).</p>
+    <div class="grid" style="margin-top:8px"><button class="sec" id="b-bak">Yedek al</button><button id="b-res">Yedekten yükle</button></div>
+    <input id="f-res" type="file" accept="application/json,.json" style="display:none">
     <h3>Sürüm</h3><div class="kv"><span>GearShaper Pro</span><b id="ver"></b></div>
     <button id="b-upd" style="width:100%">Güncellemeyi kontrol et</button>
   </div>
@@ -441,7 +450,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '5.0';
+  var APP_VERSION = '5.1';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -890,7 +899,12 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     var reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', function () { if (reloading) return; reloading = true; location.reload(); });
     navigator.serviceWorker.register('sw.js').then(function (reg) {
-      function show(w) { $('upd').classList.add('on'); $('upd-b').onclick = function () { w.postMessage('skip'); }; }
+      function show(w) {
+        var go = function () { w.postMessage('skip'); };
+        $('upd').classList.add('on'); $('upd-b').onclick = go;
+        $('hupd').style.display = 'inline-flex'; $('hupd').onclick = go;
+        $('hver').textContent = 'v' + APP_VERSION + ' · yeni sürüm var';
+      }
       if (reg.waiting && navigator.serviceWorker.controller) show(reg.waiting);
       reg.addEventListener('updatefound', function () {
         var w = reg.installing; if (!w) return;
@@ -898,7 +912,53 @@ if (false && typeof module !== 'undefined') module.exports = GS;
       });
       $('b-upd').onclick = function () { toast('Kontrol ediliyor…'); reg.update().then(function () { setTimeout(function () { if (!reg.waiting && !reg.installing) toast('Uygulama güncel (v' + APP_VERSION + ')'); }, 1200); }, function () { toast('Bağlantı yok, sonra deneyin'); }); };
       setInterval(function () { reg.update().catch(function () {}); }, 3600 * 1000);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () {}); });
+      $('hver').onclick = function () { $('b-upd').click(); };
     }).catch(function () {});
+  }
+
+  /* ---------- yedekleme ---------- */
+  function backupObj() {
+    var th = 'dark'; try { th = localStorage.getItem('gsp_theme') || 'dark'; } catch (e) {}
+    return { app: 'gearshaper-pro', version: APP_VERSION, date: new Date().toISOString(), state: S, jobs: jobs(), tools: tools(), theme: th };
+  }
+  function doBackup() {
+    var name = 'GearShaper_yedek_' + new Date().toISOString().slice(0, 10) + '.json';
+    var txt = JSON.stringify(backupObj(), null, 1), file;
+    try { file = new File([txt], name, { type: 'application/json' }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'GearShaper yedeği' }).then(function () { toast('Yedek paylaşıldı'); }, function () {});
+      return;
+    }
+    var u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })), a = document.createElement('a');
+    a.href = u; a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000); toast('Yedek indirildi');
+  }
+  function okTool(t) {
+    if (!t || typeof t !== 'object') return null;
+    var o = { id: num(t.id) || Date.now() + Math.random(), name: String(t.name || 'Çakı').slice(0, 60), log: [] };
+    var ks = ['z0', 'da0New', 'x0New', 'da0Now', 'alphaK', 'H', 'dB'];
+    for (var i = 0; i < ks.length; i++) { var v = num(t[ks[i]]); if (!isFinite(v)) return null; o[ks[i]] = ks[i] === 'z0' ? Math.round(v) : v; }
+    if (Array.isArray(t.log)) o.log = t.log.slice(-200).map(function (l) { return { d: String(l && l.d || ''), da0: num(l && l.da0), H: num(l && l.H), n: String(l && l.n || '') }; });
+    return o;
+  }
+  function doRestore(file) {
+    if (!file) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var o = JSON.parse(rd.result);
+        if (!o || o.app !== 'gearshaper-pro') { toast('Bu bir GearShaper yedeği değil'); return; }
+        var ts = (Array.isArray(o.tools) ? o.tools : []).map(okTool).filter(Boolean);
+        var js = (Array.isArray(o.jobs) ? o.jobs : []).filter(function (j) { return j && typeof j === 'object' && j.p; }).slice(0, 30)
+          .map(function (j) { return { id: num(j.id) || Date.now(), title: String(j.title || 'Reçete').slice(0, 80), date: String(j.date || ''), p: sanitize(j.p) }; });
+        if (!confirm('Yedek yüklensin mi? (' + ts.length + ' çakı, ' + js.length + ' reçete)\nMevcut verilerin üzerine yazılır.')) return;
+        S = sanitize(o.state); zScan = {}; save(); saveTools(ts);
+        try { localStorage.setItem(JOBS, JSON.stringify(js)); } catch (e) {}
+        if (o.theme === 'light' || o.theme === 'dark') { try { localStorage.setItem('gsp_theme', o.theme); } catch (e) {} applyTheme(o.theme); $('theme').value = o.theme; }
+        buildForms(); buildThr(); renderJobs(); render(); toast('Yedek yüklendi');
+      } catch (e) { toast('Dosya okunamadı'); }
+    };
+    rd.readAsText(file);
   }
 
   /* ---------- bağlantılar ---------- */
@@ -911,6 +971,11 @@ if (false && typeof module !== 'undefined') module.exports = GS;
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     }
     $('ver').textContent = 'v' + APP_VERSION;
+    $('hver').textContent = 'v' + APP_VERSION;
+    $('b-bak').onclick = doBackup;
+    $('b-res').onclick = function () { $('f-res').click(); };
+    $('f-res').onchange = function () { doRestore(this.files && this.files[0]); this.value = ''; };
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     buildForms(); buildToolForm(); buildThr();
     $('tl-add').onclick = addTool;
     $('mx_go').onclick = calcX0;
