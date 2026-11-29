@@ -125,6 +125,9 @@ html{background:#0b1120;min-height:calc(100% + env(safe-area-inset-top,0px))}
 body{min-height:100vh}
 @media (display-mode: standalone){html,body{min-height:100vh}html{min-height:calc(100vh + env(safe-area-inset-top,0px))}}
 main{min-height:calc(100vh - 140px)}
+
+/* etiketler farklı uzunlukta olsa da kutular aynı hizada */
+.grid>div,.grid3>div{display:flex;flex-direction:column;justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -461,7 +464,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '5.2';
+  var APP_VERSION = '5.3';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
