@@ -357,6 +357,11 @@ nav#gnav .dot{top:9px;left:calc(50% + 8px);box-shadow:0 0 0 2px rgba(58,58,62,.9
 /* simülasyon: üst çubuk yok, çubuğun üstünde biter */
 #t_sim.on{top:calc(var(--sat) + 6px)!important;bottom:calc(var(--navh) + var(--navb) + 8px)!important}
 body.simfs #t_sim.on{top:0!important;bottom:0!important}
+
+/* uzun basınca kopyala/seç menüsü ve çift dokunuşla yakınlaşma kapalı; yazı kutuları hariç */
+html{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
 </style>
 </head>
 <body>
@@ -542,7 +547,7 @@ var GS = (function () {
     var d2 = m * z2, db2 = d2 * Math.cos(aN), d0 = m * z0, db0 = d0 * Math.cos(aN);
     var s0 = m * (Math.PI / 2 + 2 * x0 * t);
     var dz = internal ? (z2 - z0) : (z2 + z0);
-    var invAw = inv(aN) + (internal ? (wp.e2Pre - s0) : (s0 - wp.e2Pre)) / (m * dz);
+    var invAw = dz > 0 ? inv(aN) + (internal ? (wp.e2Pre - s0) : (s0 - wp.e2Pre)) / (m * dz) : NaN; /* iç dişlide z0 < z2 şart */
     var iv = invInv(invAw), aW = iv.alpha, lock = !iv.ok;
     var aw = lock ? 0 : m * (dz / 2) * Math.cos(aN) / Math.cos(aW);
     var df2Cut = internal ? 2 * aw + da0 : 2 * aw - da0;
@@ -622,7 +627,7 @@ var GS = (function () {
 
   /* z0 başına: (da0, ha0*) ızgarasında en uzun bileme ömürlü uygun çözümü ara. */
   function solveForZ0(p, wp, z0, fine) {
-    var m = p.m, d0 = m * z0, stepD = fine ? 0.04 : 0.12, stepH = fine ? 0.01 : 0.03;
+    var m = p.m, d0 = m * z0, stepD = fine ? Math.max(0.04, m * 0.009) : Math.max(0.12, m * 0.03), stepH = fine ? 0.01 : 0.03;
     var best = null, bestInfeas = null;
     for (var h = 1.15; h <= 1.5001; h += stepH) {
       for (var da = d0 + 1.4; da <= d0 + 4.5 * m; da += stepD) {
@@ -630,7 +635,7 @@ var GS = (function () {
         if (e.ok) {
           // bileme ömrü: da0'ı azalt (ha0* sabit) — geçerli kaldığı en küçük çap
           var dmin = da;
-          for (var d = da - 0.04; d >= d0 + 1.0; d -= 0.04) {
+          for (var d = da - stepD; d >= d0 + 1.0; d -= stepD) {
             var ew = evaluate(p, wp, z0, d, x0From(p, z0, d, h));
             if (!ew.ok) break; dmin = d;
           }
@@ -712,7 +717,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '7.2';
+  var APP_VERSION = '7.3';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -761,7 +766,12 @@ if (false && typeof module !== 'undefined') module.exports = GS;
   }
   function load(k) { try { return sanitize(JSON.parse(localStorage.getItem(k))); } catch (e) { return sanitize(null); } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-  function num(v) { var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : NaN; }
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : NaN;
+    var t = String(v == null ? '' : v).trim().replace(/\s+/g, '').replace(',', '.').replace(/^−/, '-');
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(t)) return NaN;
+    var n = parseFloat(t); return isFinite(n) ? n : NaN;
+  }
   function f(v, n) { return isFinite(v) && v > -900 ? v.toFixed(n) : '—'; }
   function sg(v, n) { return isFinite(v) && v > -900 ? (v >= 0 ? '+' : '') + v.toFixed(n) : '—'; }
   var tt;
@@ -797,6 +807,12 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     if (k === 'z2' || k === 'z0') v = Math.round(v);
     var l = LIM[k]; if (l && (v < l[0] || v > l[1])) { v = Math.min(l[1], Math.max(l[0], v)); toast(k + ' sınırlandı: ' + l[0] + '…' + l[1]); }
     if (k === 'z0' && v < 8) { v = 8; toast('z0 en az 8'); }
+    if (k === 'z0' && S.gearType === 'internal' && v > S.z2 - 1) { v = S.z2 - 1; toast('İç dişlide z0, z2’den küçük olmalı (en fazla ' + v + ')'); }
+    if (k === 'x0' && Math.abs(v) > 1.5) { v = Math.max(-1.5, Math.min(1.5, v)); toast('x0 sınırlandı: −1.5…+1.5'); }
+    if ((k === 'da0max' || k === 'da0min') && v <= S.m * S.z0) { toast('da0, taksimat çapından (m·z0 = ' + (S.m * S.z0).toFixed(2) + ' mm) büyük olmalı'); el.value = S[k]; return; }
+    if (k === 'da0min' && v > S.da0max) { v = S.da0max; toast('Bilenmiş çap, yeni çaptan büyük olamaz'); }
+    if (k === 'da0max' && v < S.da0min) { S.da0min = v; toast('Bilenmiş çap da ' + v + ' mm yapıldı'); }
+    if (k === 'z2' && S.gearType === 'internal' && S.z0 >= v) toast('Uyarı: z0 (' + S.z0 + ') artık z2’den küçük değil — z0’ı düşürün');
     S[k] = v; el.value = v; zScan = {}; save(); render();
   }
   function syncInputs() {
@@ -931,12 +947,24 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     }
     $('chips').innerHTML = h;
   }
+  var scanTok = 0;
+  function scanKey() { var o = {}, k; for (k in S) if (['z0', 'da0max', 'da0min', 'x0', 'H'].indexOf(k) < 0) o[k] = S[k]; return JSON.stringify(o); }
   function scanAll() {
     var wp = GS.prep(S), lo = Math.max(12, Math.ceil(1.8 / Math.pow(Math.sin(S.alphaN * GS.D2R), 2))), hi = S.gearType === 'internal' ? S.z2 - 8 : Math.round(S.z2 * 1.25), any = 0;
-    zScan = {};
-    for (var z = lo; z <= hi; z++) { var r = GS.solveForZ0(S, wp, z, false); zScan[z] = r.feasible ? 1 : (r.best.e.score > -0.3 ? 2 : 0); if (r.feasible) any++; }
-    renderChips();
-    toast(any ? any + ' z0 değeri uygun (yeşil)' : 'Hiçbir z0 uygun değil (turuncu = sınıra yakın)');
+    var tok = ++scanTok, key = scanKey(), z = lo, btn = $('btn-scan'), total = Math.max(1, hi - lo + 1);
+    zScan = {}; renderChips();
+    if (btn) btn.disabled = true;
+    function done(msg) { if (btn) { btn.disabled = false; btn.textContent = "z0'ları tara"; } if (msg) toast(msg); }
+    function step() {
+      if (tok !== scanTok) return;
+      if (scanKey() !== key) { done('Değerler değişti, tarama durduruldu'); return; }
+      var t0 = Date.now();
+      while (z <= hi && Date.now() - t0 < 40) { var r = GS.solveForZ0(S, wp, z, false); zScan[z] = r.feasible ? 1 : (r.best.e.score > -0.3 ? 2 : 0); if (r.feasible) any++; z++; }
+      renderChips();
+      if (z <= hi) { if (btn) btn.textContent = 'Taranıyor %' + Math.round((z - lo) / total * 100); setTimeout(step, 0); }
+      else done(any ? any + ' z0 değeri uygun (yeşil)' : 'Hiçbir z0 uygun değil (turuncu = sınıra yakın)');
+    }
+    setTimeout(step, 0);
   }
   function solve() {
     var t0 = Date.now(), wp = GS.prep(S), r = GS.solveForZ0(S, wp, S.z0, true), b = r.best;
@@ -972,7 +1000,8 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     ctx.closePath();
   }
   var SIMC = { new: { c: '#ff9f0a', f: 'rgba(255,159,10,.20)', n: 'Yeni çakı' }, worn: { c: '#bf5af2', f: 'rgba(191,90,242,.20)', n: 'Bilenmiş çakı' } };
-  function draw() {
+  function draw() { try { drawInner(); } catch (e) { try { var c = $('cv').getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); } catch (x) {} } }
+  function drawInner() {
     var cv = $('cv'), wr = $('cv-wrap'), dpr = window.devicePixelRatio || 1, W = wr.clientWidth, H = wr.clientHeight;
     if (!W || !H || !D) return;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -995,7 +1024,8 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     $('leg').innerHTML = list.slice().reverse().map(function (it) { return '<span><i style="background:' + SIMC[it[0]].c + '"></i>' + SIMC[it[0]].n + '</span>'; }).join('') +
       '<span><i style="background:#64d2ff"></i>İş parçası</span><span><i class="d" style="border-color:#30d158"></i>Hedef dip</span>' +
       (anyShort ? '<span><i style="background:rgba(255,69,58,.55)"></i>Sığ kalan</span>' : '');
-    if (bad) { ctx.fillStyle = '#ff453a'; ctx.font = '14px system-ui'; ctx.fillText('Kavrama çözülemedi (αw kilitli)', 16, H / 2); return; }
+    var geoBad = list.some(function (it) { var st = it[1]; return !(st.db0 > 0 && st.da0 > 0 && st.df0 > 0 && st.db2 > 0 && st.df2Req > 0 && p.da2 > 0 && (!st.df2Cut || isFinite(st.df2Cut))); });
+    if (bad || geoBad) { ctx.fillStyle = '#ff453a'; ctx.font = '14px system-ui'; ctx.fillText(bad ? 'Kavrama çözülemedi (αw kilitli)' : 'Bu ölçülerle geometri çizilemiyor', 16, H / 2); return; }
     var st0 = D.nw, roll0 = roll * GS.D2R, roll2 = (internal ? 1 : -1) * roll0 * p.z0 / p.z2;
     var sc = (Math.min(W, H) / (p.m * 16)) * (zoom / 3.8);
     var meshX = (st0.df2Req / 2 + p.da2 / 2) / 2;
@@ -1029,7 +1059,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
       ctx.beginPath(); gearPath(ctx, rb0, rf0, rt0, c2, st.s0 / st.d0 + iN, false);
       ctx.fillStyle = list.length > 1 && n === 0 ? 'rgba(191,90,242,.12)' : C.f; ctx.fill();
       ctx.strokeStyle = C.c; ctx.lineWidth = (list.length > 1 && n === 0 ? 1.6 : 2) * lw; ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, p.dB / 2, 0, 2 * Math.PI); ctx.strokeStyle = C.c; ctx.globalAlpha = .5; ctx.lineWidth = 1 * lw; ctx.stroke(); ctx.globalAlpha = 1;
+      if (p.dB > 0 && p.dB < st.df0) { ctx.beginPath(); ctx.arc(0, 0, p.dB / 2, 0, 2 * Math.PI); ctx.strokeStyle = C.c; ctx.globalAlpha = .5; ctx.lineWidth = 1 * lw; ctx.stroke(); ctx.globalAlpha = 1; }
       ctx.restore();
     });
     ctx.restore();
@@ -1218,6 +1248,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     Array.prototype.forEach.call(document.querySelectorAll('input[data-th]'), function (el) {
       el.addEventListener('change', function () {
         var k = el.getAttribute('data-th'), v = num(el.value);
+        if (isFinite(v) && v < 0) { el.value = GS.thr(S)[k]; toast('Eşik negatif olamaz'); return; }
         if (!isFinite(v)) { el.value = GS.thr(S)[k]; toast('Geçersiz sayı'); return; }
         S.thr = S.thr || {}; S.thr[k] = v; zScan = {}; save(); buildThr(); render(); toast('Eşik güncellendi');
       });
@@ -1349,7 +1380,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     $('conv').onchange = function () { S.conv = this.value; zScan = {}; save(); render(); };
     $('i_z0').addEventListener('change', function () { onField(this); });
     $('zm').onclick = function () { S.z0 = Math.max(8, S.z0 - 1); save(); render(); };
-    $('zp').onclick = function () { S.z0 = S.z0 + 1; save(); render(); };
+    $('zp').onclick = function () { if (S.gearType === 'internal' && S.z0 >= S.z2 - 1) { toast('İç dişlide z0, z2’den küçük olmalı'); return; } S.z0 = S.z0 + 1; save(); render(); };
     $('chips').onclick = function (e) { var z = e.target.getAttribute && e.target.getAttribute('data-z'); if (z) { S.z0 = +z; save(); render(); } };
     $('btn-solve').onclick = solve; $('btn-scan').onclick = function () { setTimeout(scanAll, 20); toast('Taranıyor…'); };
     $('btn-reset').onclick = function () { if (confirm('Tüm değerler örnek işe sıfırlansın mı?')) { S = sanitize(null); zScan = {}; save(); buildForms(); render(); } };
