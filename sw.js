@@ -1,6 +1,9 @@
-const CACHE = 'gearshaper-pro-v4';
+const CACHE = 'gearshaper-pro-v5.0';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))
+  // v4 sayfası güncelleme düğmesini bilmez: ondan gelirken hemen devral
+  .then(() => caches.has('gearshaper-pro-v4')).then(old => { if (old) self.skipWaiting(); })); });
+self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;

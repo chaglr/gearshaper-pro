@@ -15,11 +15,11 @@
 <style>:root{--bg:#0b1120;--card:#111827;--card2:#0f172a;--line:#1f2a3d;--tx:#f1f5f9;--mut:#94a3b8;--amb:#f59e0b;--sky:#38bdf8;--ok:#34d399;--bad:#fb7185;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding-top:var(--sat);padding-bottom:calc(76px + var(--sab));overscroll-behavior-y:none}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding-bottom:calc(76px + var(--sab));overscroll-behavior-y:none}
 .num,input,select,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
-header{position:sticky;top:0;z-index:20;background:rgba(11,17,32,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{position:sticky;top:0;z-index:20;color:#f1f5f9;background:rgba(11,17,32,.96);padding-top:calc(10px + var(--sat))!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 header h1{margin:0;font-size:16px;font-weight:700}
-header small{display:block;color:var(--mut);font-size:11px}
+header small{display:block;color:#94a3b8;font-size:11px}
 .pill{font:700 11px ui-monospace,monospace;padding:5px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
 .pill.ok{color:var(--ok);background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.35)}
 .pill.warn{color:var(--amb);background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.4)}
@@ -66,10 +66,10 @@ details[open] summary::after{content:"▴"}
 #cv-wrap{position:relative;width:100%;height:360px;background:#070b14;border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none}
 #cv{width:100%;height:100%;display:block}
 #hud{position:absolute;top:8px;left:8px;background:rgba(7,11,20,.85);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font:11px ui-monospace,monospace;pointer-events:none;line-height:1.5}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(11,17,32,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:var(--sab);display:grid;grid-template-columns:repeat(4,1fr)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(11,17,32,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:var(--sab);display:grid;grid-template-columns:repeat(5,1fr)}
 nav button{border:0;background:none;border-radius:0;min-height:60px;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
 nav button.on{color:var(--amb)}nav button span.i{font-size:20px;line-height:1}
-nav .dot{position:absolute;top:8px;right:28%;width:9px;height:9px;border-radius:50%;background:var(--bad);display:none}
+nav .dot{position:absolute;top:8px;right:22%;width:9px;height:9px;border-radius:50%;background:var(--bad);display:none}
 #toast{position:fixed;top:calc(64px + var(--sat));left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid rgba(245,158,11,.5);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:92vw;text-align:center}
 #toast.on{opacity:1}
 pre{margin:0;overflow-x:auto;font-size:11px;line-height:1.55;white-space:pre}
@@ -78,6 +78,37 @@ pre{margin:0;overflow-x:auto;font-size:11px;line-height:1.55;white-space:pre}
 .job button{min-height:38px;padding:4px 12px;font-size:12px}
 .kv{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;color:var(--mut)}.kv b{color:var(--tx);font-family:ui-monospace,monospace}
 @media (max-width:380px){.grid3{grid-template-columns:1fr 1fr}}
+
+.hlp{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--mut);color:var(--mut);font:700 12px system-ui;margin-left:4px;cursor:pointer;vertical-align:middle;text-transform:none}
+#sheet{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .in{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + var(--sab));width:100%;max-width:720px}
+#sheet p{color:var(--mut);font-size:15px;line-height:1.5}
+#upd{position:fixed;left:12px;right:12px;bottom:calc(70px + var(--sab));z-index:55;display:none;align-items:center;gap:10px;background:var(--card);border:1px solid var(--amb);border-radius:14px;padding:8px 8px 8px 14px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+#upd.on{display:flex}#upd span{flex:1}#upd button{min-height:40px}
+.hist table{font-size:12px}
+[data-theme=light]{--bg:#eef2f6;--card:#ffffff;--card2:#f8fafc;--line:#d5dde7;--tx:#0f172a;--mut:#475569;--amb:#b45309;--sky:#0369a1;--ok:#047857;--bad:#be123c}
+[data-theme=light] input,[data-theme=light] select{border-color:#b8c4d3}
+[data-theme=light] button{background:#e2e8f0;border-color:#c7d2de;color:#0f172a}
+[data-theme=light] button.pri{background:#f59e0b;border-color:#f59e0b;color:#1a1200}
+[data-theme=light] button.sec{background:rgba(3,105,161,.1);color:#0369a1}
+[data-theme=light] button.dng{background:rgba(190,18,60,.08);color:#be123c}
+[data-theme=light] nav{background:rgba(255,255,255,.97)}
+[data-theme=light] nav button{background:none}
+[data-theme=light] .box{background:#f8fafc}
+[data-theme=light] .chip{background:#fff}
+[data-theme=light] .chip.act{background:#0369a1;color:#fff;border-color:#0369a1}
+[data-theme=light] #toast{background:#fff;color:#0f172a}
+[data-theme=light] td:first-child,[data-theme=light] th:first-child{color:#334155}
+@media print{
+ body{background:#fff!important;color:#000!important;padding:0!important}
+ header,nav,#toast,#upd,#sheet{display:none!important}
+ .tab{display:none!important}#t_card{display:block!important}
+ #t_card>*:not(.printme){display:none!important}
+ .printme{border:0!important;background:#fff!important;padding:0!important;margin:0!important}
+ .printme h2{color:#000}.box{background:#fff!important;border:1px solid #888!important}
+ pre{color:#000!important;font-size:9.5pt;white-space:pre-wrap}
+}
 </style>
 </head>
 <body>
@@ -113,7 +144,7 @@ pre{margin:0;overflow-x:auto;font-size:11px;line-height:1.55;white-space:pre}
     <details open><summary>İş parçası &amp; takım referansı</summary>
       <div class="grid" style="margin-top:6px">
         <div><label for="gtype">Dişli tipi</label><select id="gtype"><option value="internal">İç düz dişli</option><option value="external">Dış düz dişli</option></select></div>
-        <div id="convrow"><label for="conv">x2 işaret kuralı (iç dişli)</label><select id="conv"><option value="space">Boşluk esaslı: x2&lt;0 → dar boşluk</option><option value="tooth">DIN diş kalınlığı: x2&lt;0 → geniş boşluk</option></select></div>
+        <div id="convrow"><label for="conv">x2 işaret kuralı (iç dişli) <span class="hlp" data-h="conv">?</span></label><select id="conv"><option value="space">Boşluk esaslı: x2&lt;0 → dar boşluk</option><option value="tooth">DIN diş kalınlığı: x2&lt;0 → geniş boşluk</option></select></div>
       </div>
       <div id="wpf" class="grid" style="margin-top:10px"></div>
       <div class="kv"><span>Taşlama öncesi x2</span><b id="x2pre"></b></div>
@@ -140,25 +171,61 @@ pre{margin:0;overflow-x:auto;font-size:11px;line-height:1.55;white-space:pre}
   </div>
 </section>
 
+<section id="t_tool" class="tab">
+  <div class="card"><h2>Atölye çakıları <span class="hlp" data-h="tools">?</span></h2>
+    <p class="note" style="margin-top:0">Elinizdeki çakıları bir kez kaydedin. Her biri Tasarım sekmesindeki iş parçasına göre kontrol edilir; en uygun olan en üstte çıkar.</p>
+    <div id="tlf" class="grid" style="margin-top:8px"></div>
+    <button class="pri" id="tl-add" style="width:100%;margin-top:10px">Çakı ekle</button>
+  </div>
+  <div class="card"><h2>Ölçümden x0 bul</h2>
+    <div class="grid">
+      <div><label for="mx_z0">z0</label><input id="mx_z0" type="text" inputmode="numeric"></div>
+      <div><label for="mx_mdk">Pim üzeri MdK (mm)</label><input id="mx_mdk" type="text" inputmode="decimal"></div>
+      <div><label for="mx_wk">Diş üzeri Wk0 (mm)</label><input id="mx_wk" type="text" inputmode="decimal"></div>
+      <div><label for="mx_k">Ölçülen diş sayısı k</label><input id="mx_k" type="text" inputmode="numeric" placeholder="otomatik"></div>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="sec" id="mx_go">Hesapla</button><button id="mx_use">Çakı formuna aktar</button></div>
+    <div id="mx_res" class="note"></div>
+  </div>
+  <div class="row" style="margin:4px 2px 8px"><b style="font-size:14px">Bu işe uygunluk</b><span id="tl-count" class="fix num" style="color:var(--mut);font-size:11px"></span></div>
+  <div id="tools"></div>
+</section>
+
 <section id="t_card" class="tab">
-  <div class="grid"><button class="pri" id="b-copy">Kopyala</button><button class="sec" id="b-share">Paylaş</button></div>
+  <div class="grid"><button class="pri" id="b-copy">Kartı kopyala</button><button class="sec" id="b-share">Kartı paylaş</button><button id="b-print">Yazdır / PDF</button><button id="b-link">İş bağlantısı</button></div>
   <button id="b-json" style="width:100%;margin-top:8px">JSON indir</button>
-  <div class="card" style="margin-top:12px"><h2>İmalat kartı</h2><div class="box"><pre id="spec"></pre></div></div>
+  <div class="card printme" style="margin-top:12px"><h2>İmalat kartı</h2><div class="box"><pre id="spec"></pre></div></div>
   <div class="card"><h2>Kayıtlı reçeteler (cihazda)</h2>
     <div class="row"><input id="jname" type="text" placeholder="Örn: Z44 M7 iç dişli"><button class="sec fix" id="b-save">Kaydet</button></div>
     <div id="jobs"></div></div>
+  <div class="card"><h2>Bağlantıdan iş yükle</h2>
+    <p class="note" style="margin-top:0">“İş bağlantısı” ile paylaşılan linki buraya yapıştırın (ana ekrana eklenmiş uygulama linkleri Safari'de açar).</p>
+    <div class="row" style="margin-top:8px"><input id="imp" type="text" placeholder="https://…#s=…"><button class="sec fix" id="imp-b">Yükle</button></div></div>
+  <div class="card"><h2>Ayarlar</h2>
+    <label for="theme">Tema</label><select id="theme"><option value="dark">Koyu</option><option value="light">Açık (parlak atölye)</option></select>
+    <h3>Kapı eşikleri</h3><div id="thrf" class="grid3"></div>
+    <p class="note">Turuncu kenarlı kutular varsayılandan farklıdır. Eşikler bu işle birlikte kaydedilir ve paylaşılır.</p>
+    <button id="thr-reset" style="width:100%;margin-top:8px">Eşikleri varsayılana döndür</button>
+    <h3>Sürüm</h3><div class="kv"><span>GearShaper Pro</span><b id="ver"></b></div>
+    <button id="b-upd" style="width:100%">Güncellemeyi kontrol et</button>
+  </div>
 </section>
 </main>
 <nav>
   <button data-t="t_des" class="on"><span class="i">⚙︎</span>Tasarım</button>
   <button data-t="t_kin"><span class="i">✓</span>Kontrol<i class="dot" id="navdot"></i></button>
   <button data-t="t_sim"><span class="i">◎</span>Simülasyon</button>
+  <button data-t="t_tool"><span class="i">⚒︎</span>Takımlar</button>
   <button data-t="t_card"><span class="i">▤</span>Kart</button>
 </nav>
 <div id="toast"></div>
+<div id="upd"><span>Yeni sürüm hazır.</span><button class="pri" id="upd-b">Yenile</button></div>
+<div id="sheet"><div class="in"><b id="sh-t"></b><p id="sh-b"></p><button id="sh-x" style="width:100%">Kapat</button></div></div>
 <script>/* GearShaper Pro — hesap motoru (v4). Saf fonksiyonlar, DOM yok. */
 var GS = (function () {
   var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  var DEFT = { tip: 0.15, prot: 0.10, aw: 6, troch: 0.15, c0i: 0.10, c0e: 0.15, wall: 1.2, slen: 0.85, alk: 4.5, rootLo: 0.02, rootHi: 0.5, hmin: 18 };
+  function thr(p) { var o = {}, k; for (k in DEFT) o[k] = DEFT[k]; if (p && p.thr) for (k in DEFT) { var v = parseFloat(p.thr[k]); if (isFinite(v)) o[k] = v; } return o; }
   function inv(a) { return Math.tan(a) - a; }
   function invInv(y) {
     if (!(y > 0)) return { alpha: 0, ok: false };
@@ -261,15 +328,16 @@ var GS = (function () {
     var Wk0 = m * Math.cos(aN) * (Math.PI * (k0 - 0.5) + z0 * inv(aN)) + 2 * x0 * m * Math.sin(aN);
 
     /* 8 kapı: marj >= 0 ise geçer. Ölçek: normalize skor için. */
+    var T = thr(p);
     var g = [
       { id: 'sa0',  ad: 'Uç kalınlığı sa0',        m: sa0 - wp.sa0Req, sc: 0.5 },
-      { id: 'kok',  ad: 'Diş dibi erişimi',        m: Math.min(rootD + 0.02, 0.5 * m - rootD), sc: 0.5 },
-      { id: 'bas',  ad: 'Diş başı involüt ulaşımı', m: (loa > 0 ? tipMargin : -999) - 0.15, sc: 1 },
-      { id: 'prot', ad: 'Protuberans içerme',      m: internal ? protM - 0.10 : 99, sc: 1 },
-      { id: 'aw',   ad: 'αw ve trochoid',          m: lock ? -999 : Math.min(aW * R2D - 6, troch - 0.15), sc: 1 },
-      { id: 'tt',   ad: 'Tepe-kök boşluğu',        m: internal ? Math.min((p.da2 - 2 * aw) - df0 - 0.001, c0 - 0.10 * m) : c0 - 0.15 * m, sc: 1 },
-      { id: 'govde',ad: 'Gövde et kalınlığı, F/d0', m: Math.min(wall - 1.2 * m, (0.85 - slender) * 20), sc: 3 },
-      { id: 'alk',  ad: 'Boşluk açısı αk',         m: p.alphaK - 4.5, sc: 1 }
+      { id: 'kok',  ad: 'Diş dibi erişimi',        m: Math.min(rootD + T.rootLo, T.rootHi * m - rootD), sc: 0.5 },
+      { id: 'bas',  ad: 'Diş başı involüt ulaşımı', m: (loa > 0 ? tipMargin : -999) - T.tip, sc: 1 },
+      { id: 'prot', ad: 'Protuberans içerme',      m: internal ? protM - T.prot : 99, sc: 1 },
+      { id: 'aw',   ad: 'αw ve trochoid',          m: lock ? -999 : Math.min(aW * R2D - T.aw, troch - T.troch), sc: 1 },
+      { id: 'tt',   ad: 'Tepe-kök boşluğu',        m: internal ? Math.min((p.da2 - 2 * aw) - df0 - 0.001, c0 - T.c0i * m) : c0 - T.c0e * m, sc: 1 },
+      { id: 'govde',ad: 'Gövde et kalınlığı, F/d0', m: Math.min(wall - T.wall * m, (T.slen - slender) * 20), sc: 3 },
+      { id: 'alk',  ad: 'Boşluk açısı αk',         m: p.alphaK - T.alk, sc: 1 }
     ];
     var ok = true, score = Infinity;
     for (var i = 0; i < g.length; i++) { var v = g[i].m / g[i].sc; if (g[i].m < -1e-6) ok = false; if (v < score) score = v; }
@@ -306,6 +374,45 @@ var GS = (function () {
     return { feasible: !!best, best: best || bestInfeas };
   }
 
+  /* Ölçümden x0: MdK (pim üzeri) veya Wk0 (diş üzeri) */
+  function mdkOf(p, z0, x0) {
+    var aN = p.alphaN * D2R, m = p.m, d0 = m * z0, db0 = d0 * Math.cos(aN), s0 = m * (Math.PI / 2 + 2 * x0 * Math.tan(aN));
+    var r = invInv(inv(aN) + s0 / d0 + p.Dm0 / db0 - Math.PI / z0);
+    if (!r.ok) return NaN;
+    var dM = db0 / Math.cos(r.alpha);
+    return (z0 % 2 === 1) ? dM * Math.cos((90 / z0) * D2R) + p.Dm0 : dM + p.Dm0;
+  }
+  function x0FromMdK(p, z0, M) {
+    var lo = -1.5, hi = 1.5;
+    while (lo < hi && !isFinite(mdkOf(p, z0, lo))) lo += 0.05;
+    var flo = mdkOf(p, z0, lo) - M, fhi = mdkOf(p, z0, hi) - M;
+    if (!(flo < 0 && fhi > 0)) return NaN;
+    for (var i = 0; i < 100; i++) { var mid = (lo + hi) / 2, fm = mdkOf(p, z0, mid) - M; if (fm < 0) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+  function kOf(p, z0) { return Math.max(2, Math.round(z0 * (p.alphaN / 180) + 0.5)); }
+  function x0FromWk(p, z0, k, W) {
+    var aN = p.alphaN * D2R, m = p.m;
+    return (W - m * Math.cos(aN) * (Math.PI * (k - 0.5) + z0 * inv(aN))) / (2 * m * Math.sin(aN));
+  }
+
+  /* Atölye çakısı bu işe uygun mu? ha0* sabit: bileme ile da0 ve x0 birlikte azalır. */
+  function toolCheck(p, tl) {
+    var q = {}, k; for (k in p) q[k] = p[k];
+    q.z0 = tl.z0; q.alphaK = tl.alphaK; q.dB = tl.dB; q.H = tl.H;
+    var wp = prep(q), m = q.m, d0 = m * tl.z0, ha0 = (tl.da0New - d0) / (2 * m) - tl.x0New, T = thr(q);
+    function ev(da) { return evaluate(q, wp, tl.z0, da, x0From(q, tl.z0, da, ha0)); }
+    var now = ev(tl.da0Now), first = null, lim = null;
+    for (var i = 0; tl.da0Now - i * 0.02 >= d0 + 1; i++) { var d = Math.round((tl.da0Now - i * 0.02) * 100) / 100, e = ev(d); if (e.ok) { if (first === null) first = d; lim = d; } else if (first !== null) break; }
+    var tanK = Math.tan(tl.alphaK * D2R), hLeft = Math.max(0, tl.H - T.hmin);
+    var r = { now: now, x0Now: x0From(q, tl.z0, tl.da0Now, ha0), ha0: ha0, first: first, lim: lim, hLeft: hLeft, okNow: now.ok, grindTo: 0, life: 0 };
+    if (first !== null) {
+      r.grindTo = (tl.da0Now - first) / (2 * tanK);
+      r.life = Math.max(0, Math.min((first - lim) / (2 * tanK), hLeft - r.grindTo));
+    }
+    return r;
+  }
+
   function design(p) {
     var wp = prep(p), d0 = p.m * p.z0;
     var ha0 = (p.da0max - d0) / (2 * p.m) - p.x0;
@@ -322,7 +429,7 @@ var GS = (function () {
   }
 
   return { inv: inv, invInv: invInv, gcd: gcd, dms: dms, prep: prep, evaluate: evaluate, x0From: x0From,
-    solveForZ0: solveForZ0, design: design, D2R: D2R, R2D: R2D };
+    solveForZ0: solveForZ0, design: design, thr: thr, DEFT: DEFT, mdkOf: mdkOf, x0FromMdK: x0FromMdK, x0FromWk: x0FromWk, kOf: kOf, toolCheck: toolCheck, D2R: D2R, R2D: R2D };
 })();
 if (false && typeof module !== 'undefined') module.exports = GS;
 </script>
@@ -332,9 +439,33 @@ if (false && typeof module !== 'undefined') module.exports = GS;
   var $ = function (id) { return document.getElementById(id); };
   var KEY = 'gsp_state_v4', JOBS = 'gsp_jobs_v4';
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
-    F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40,
+    F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var S = load(KEY, DEF), D = null, simNew = true, zScan = {};
+  var APP_VERSION = '5.0';
+  var HELP = {
+    m: 'Normal modül. İş parçası çiziminden alınır.',
+    z2: 'İş parçasının diş sayısı.',
+    alphaN: 'Kavrama (basınç) açısı. Genelde 20° veya 25°.',
+    x2: 'İş parçası profil kaydırma katsayısı. İç dişlide işaret iki farklı biçimde kullanılır; “x2 işaret kuralı” seçimine bakın.',
+    da2: 'İç dişlide diş üstü (en küçük) çap, dış dişlide dış çap.',
+    hr: 'Taşlama öncesi kesilecek diş yüksekliği. Hedef diş dibi iç dişlide da2 + 2·hr olur.',
+    F: 'Diş genişliği. Çakı rijitliği F/d0 oranıyla kontrol edilir.',
+    q: 'Yanak başına taşlama payı. Vargel, taşlamadan önce boşluğu bu kadar dar keser.',
+    dpr: 'Protuberansın taşlama payına ek kaçırma miktarı. Uç kalınlığından 2·(q+Δpr) düşülür.',
+    hpr0: 'Çakı ucundaki protuberansın radyal boyu.',
+    gamma: 'Çakının talaş (ön) açısı.',
+    alphaK: 'Çakının tepe boşluk açısı. Bileme kalınlığı Δb = Δda0 / (2·tan αk).',
+    dB: 'Çakı bağlama deliği çapı. Delik ile diş dibi arasındaki et kalınlığı kontrol edilir.',
+    Dm0: 'Çakı ölçümünde kullanılan pim (bilye) çapı. MdK bu çapa göre hesaplanır.',
+    kSa: 'Çakı uç kalınlığı alt sınırı: sa0 ≥ k_sa·m. Protuberans düşülmüş değer karşılaştırılır.',
+    H: 'Çakının kalan yüksekliği. Ayarlardaki eşiğin altında uyarı verir.',
+    da0max: 'Yeni (veya şu anki) çakının diş üstü çapı.',
+    x0: 'Çakının bu çaptaki profil kaydırması. Bilinmiyorsa Takımlar sekmesindeki “Ölçümden x0 bul” ile hesaplayın.',
+    da0min: 'Çakının bileneceği en küçük çap. Bilenmiş durum kontrolü bu çapla yapılır.',
+    conv: 'Boşluk esaslı: x2 < 0 boşluğu daraltır. DIN diş kalınlığı: x2 < 0 dişi inceltir, yani iç dişlide boşluğu genişletir. Çizimdeki ölçülerle karşılaştırıp seçin.',
+    tools: 'Çakının yeni çapı (da0 yeni) ve o çaptaki x0 ile kaydedilir. Bileme ile çap ve x0 birlikte azalır; uygulama hangi çap aralığında bu işi doğru keseceğini ve kalan bileme ömrünü hesaplar.'
+  };
+  var S = load(KEY), D = null, simNew = true, zScan = {};
   var WPF = [['m', 'Modül m (mm)', 'dec'], ['z2', 'İş diş sayısı z2', 'int'], ['alphaN', 'Kavrama açısı αn (°)', 'dec'],
     ['x2', 'Profil kaydırma x2', 'dec'], ['da2', 'Diş üstü çapı da2 (mm)', 'dec'], ['hr', 'Diş yüksekliği hr (mm)', 'dec'],
     ['F', 'Genişlik F (mm)', 'dec'], ['q', 'Taşlama payı q (mm)', 'dec'], ['dpr', 'Ek pay Δpr (mm)', 'dec'],
@@ -345,7 +476,18 @@ if (false && typeof module !== 'undefined') module.exports = GS;
   var LIM = { m: [0.5, 50], z2: [12, 400], alphaN: [10, 35], da2: [10, 5000], hr: [1, 100], F: [1, 1000], q: [0, 5], dpr: [0, 5],
     hpr0: [0, 20], gamma: [-10, 30], alphaK: [0.5, 15], dB: [5, 2000], Dm0: [1, 100], kSa: [0.1, 0.5], H: [1, 500], x2: [-3, 3] };
 
-  function load(k, d) { try { var o = JSON.parse(localStorage.getItem(k)); if (o && typeof o === 'object') return Object.assign({}, d, o); } catch (e) {} return Object.assign({}, d); }
+  function sanitize(o) {
+    var r = {}, k;
+    for (k in DEF) if (k !== 'thr') r[k] = DEF[k];
+    r.thr = {};
+    if (!o || typeof o !== 'object') return r;
+    for (k in DEF) { if (typeof DEF[k] === 'number') { var v = num(o[k]); if (isFinite(v)) r[k] = (k === 'z0' || k === 'z2') ? Math.round(v) : v; } }
+    if (o.gearType === 'internal' || o.gearType === 'external') r.gearType = o.gearType;
+    if (o.conv === 'space' || o.conv === 'tooth') r.conv = o.conv;
+    if (o.thr && typeof o.thr === 'object') for (k in GS.DEFT) { var w = num(o.thr[k]); if (isFinite(w)) r.thr[k] = w; }
+    return r;
+  }
+  function load(k) { try { return sanitize(JSON.parse(localStorage.getItem(k))); } catch (e) { return sanitize(null); } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function num(v) { var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : NaN; }
   function f(v, n) { return isFinite(v) && v > -900 ? v.toFixed(n) : '—'; }
@@ -356,8 +498,9 @@ if (false && typeof module !== 'undefined') module.exports = GS;
 
   /* ---------- form kurulumu ---------- */
   function field(id, label, val) {
-    return '<div><label for="i_' + id + '">' + label + '</label><input id="i_' + id + '" data-k="' + id + '" type="text" inputmode="decimal" autocomplete="off" value="' + val + '"></div>';
+    return '<div><label for="i_' + id + '">' + label + hlp(id) + '</label><input id="i_' + id + '" data-k="' + id + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(val) + '"></div>';
   }
+  function hlp(id) { return HELP[id] ? ' <span class="hlp" data-h="' + id + '">?</span>' : ''; }
   function buildForms() {
     $('wpf').innerHTML = WPF.map(function (r) { return field(r[0], r[1], S[r[0]]); }).join('');
     $('cuf').innerHTML = CF.map(function (r) { return field(r[0], r[1], S[r[0]]); }).join('');
@@ -391,7 +534,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     if (D.deltaZ < (p.alphaN >= 24 ? 12 : p.alphaN >= 19 ? 15 : 22) && p.gearType === 'internal') extraWarn.push('Δz küçük');
     if (p.da0min > p.da0max) extraWarn.push('da0 bil. > yeni');
     if (D.cd !== 1) extraWarn.push('EBOB=' + D.cd);
-    if (p.H < 18) extraWarn.push('Çakı boyu H<18');
+    if (p.H < GS.thr(p).hmin) extraWarn.push('Çakı boyu H < ' + GS.thr(p).hmin);
     if (status === 'ok' && extraWarn.length) status = 'warn';
     var pill = $('pill');
     pill.className = 'pill ' + status;
@@ -436,6 +579,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     renderGates(extraWarn);
     $('spec').textContent = specText();
     if ($('t_sim').classList.contains('on')) draw();
+    if ($('t_tool').classList.contains('on')) renderTools();
   }
 
   function gateText(g, e) {
@@ -447,7 +591,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
       aw: 'αw = ' + (e.lock ? 'KİLİTLİ' : f(e.alphaWDeg, 2) + '°') + ' · trochoid ' + (e.troch > 50 ? 'n/a' : f(e.troch, 2) + ' mm'),
       tt: 'c0 = ' + f(e.c0, 2) + ' mm',
       govde: 'Et ' + f(e.wall, 2) + ' mm · F/d0 ' + f(e.slender, 2),
-      alk: 'αk = ' + f(S.alphaK, 1) + '° (min 4.5°)'
+      alk: 'αk = ' + f(S.alphaK, 1) + '° (min ' + GS.thr(S).alk + '°)'
     };
     return v[g.id];
   }
@@ -463,7 +607,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     var dzMin = S.alphaN >= 24 ? 12 : S.alphaN >= 19 ? 15 : 22;
     html += '<div class="gate ' + (D.cd === 1 ? 'pass' : 'warn') + '"><span class="tag ' + (D.cd === 1 ? 'pass' : 'warn') + '">' + (D.cd === 1 ? 'UYGUN' : 'DİKKAT') + '</span><b>Asal diş (EBOB z0,z2)</b><div class="m">EBOB(' + S.z0 + ',' + S.z2 + ') = ' + D.cd + '</div><p>EBOB=1 ise her çakı dişi tüm iş dişlerini sırayla keser (bölme hatası dağılır).</p></div>';
     if (S.gearType === 'internal') html += '<div class="gate ' + (D.deltaZ >= dzMin ? 'pass' : 'warn') + '"><span class="tag ' + (D.deltaZ >= dzMin ? 'pass' : 'warn') + '">' + (D.deltaZ >= dzMin ? 'UYGUN' : 'DİKKAT') + '</span><b>Diş farkı Δz = z2 − z0</b><div class="m">' + D.deltaZ + ' (min ' + dzMin + ')</div></div>';
-    html += '<div class="gate ' + (S.H >= 18 ? 'pass' : 'warn') + '"><span class="tag ' + (S.H >= 18 ? 'pass' : 'warn') + '">' + (S.H >= 18 ? 'UYGUN' : 'DİKKAT') + '</span><b>Kalan çakı yüksekliği H</b><div class="m">' + f(S.H, 1) + ' mm (uyarı eşiği 18 mm)</div></div>';
+    html += '<div class="gate ' + (S.H >= GS.thr(S).hmin ? 'pass' : 'warn') + '"><span class="tag ' + (S.H >= GS.thr(S).hmin ? 'pass' : 'warn') + '">' + (S.H >= GS.thr(S).hmin ? 'UYGUN' : 'DİKKAT') + '</span><b>Kalan çakı yüksekliği H</b><div class="m">' + f(S.H, 1) + ' mm (uyarı eşiği ' + GS.thr(S).hmin + ' mm)</div></div>';
     $('gates').innerHTML = html;
   }
 
@@ -569,6 +713,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     var p = S, N = D.nw, W = D.wn, wp = D.wp, sgn = function (v) { return (v >= 0 ? '+' : '') + v.toFixed(4); };
     return [
       '====================================================', '  GEARSHAPER PRO — DIN 1829 ÇAKI İMALAT KARTI', '====================================================',
+      'TARİH             : ' + new Date().toLocaleDateString('tr-TR') + '   (v' + APP_VERSION + ')',
       'DİŞLİ TİPİ        : ' + (p.gearType === 'internal' ? 'İç düz (x2: ' + (p.conv === 'space' ? 'boşluk esaslı' : 'DIN diş kalınlığı') + ')' : 'Dış düz'),
       'MODÜL m           : ' + p.m.toFixed(3) + ' mm', 'KAVRAMA AÇISI αn  : ' + p.alphaN.toFixed(2) + '°',
       'İŞ z2 / x2        : ' + p.z2 + ' / ' + p.x2.toFixed(4) + '  (taşlama öncesi x2=' + wp.x2Pre.toFixed(4) + ')',
@@ -600,7 +745,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
       var t = document.createElement('div'); t.className = 't';
       var b = document.createElement('b'); b.textContent = j.title; var s = document.createElement('small'); s.textContent = j.date + ' · m=' + j.p.m + ' z2=' + j.p.z2 + ' z0=' + j.p.z0;
       t.appendChild(b); t.appendChild(s);
-      var l = document.createElement('button'); l.className = 'sec'; l.textContent = 'Yükle'; l.onclick = function () { S = Object.assign({}, DEF, j.p); zScan = {}; save(); buildForms(); render(); tab('t_des'); toast('Yüklendi'); };
+      var l = document.createElement('button'); l.className = 'sec'; l.textContent = 'Yükle'; l.onclick = function () { S = sanitize(j.p); zScan = {}; save(); buildForms(); render(); tab('t_des'); toast('Yüklendi'); };
       var x = document.createElement('button'); x.className = 'dng'; x.textContent = 'Sil'; x.onclick = function () { localStorage.setItem(JOBS, JSON.stringify(jobs().filter(function (q) { return q.id !== j.id; }))); renderJobs(); };
       d.appendChild(t); d.appendChild(l); d.appendChild(x); box.appendChild(d);
     });
@@ -610,11 +755,177 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === id); });
     window.scrollTo(0, 0);
     if (id === 't_sim') requestAnimationFrame(draw);
+    if (id === 't_tool') renderTools();
+  }
+
+
+  /* ---------- atölye çakıları ---------- */
+  var TOOLS = 'gsp_tools_v1';
+  var TF = [['name', 'Ad / No', 1], ['z0', 'z0'], ['da0New', 'da0 yeni (mm)'], ['x0New', 'x0 yeni'], ['da0Now', 'da0 şimdi (mm)'], ['alphaK', 'αk (°)'], ['H', 'Yükseklik H (mm)'], ['dB', 'Delik dB (mm)']];
+  function tools() { try { var t = JSON.parse(localStorage.getItem(TOOLS)); return Array.isArray(t) ? t : []; } catch (e) { return []; } }
+  function saveTools(t) { try { localStorage.setItem(TOOLS, JSON.stringify(t)); } catch (e) { toast('Hafıza dolu'); } }
+  function buildToolForm() {
+    $('tlf').innerHTML = TF.map(function (r) {
+      return '<div><label for="tl_' + r[0] + '">' + r[1] + '</label><input id="tl_' + r[0] + '" type="text" ' + (r[2] ? '' : 'inputmode="decimal" ') + 'autocomplete="off"' + (r[0] === 'da0Now' ? ' placeholder="= yeni"' : r[0] === 'alphaK' || r[0] === 'H' || r[0] === 'dB' ? ' placeholder="iş ayarından"' : '') + '></div>';
+    }).join('');
+  }
+  function addTool() {
+    var o = { id: Date.now(), name: $('tl_name').value.trim().slice(0, 60) || 'Çakı', log: [] };
+    var fb = { alphaK: S.alphaK, H: S.H, dB: S.dB };
+    for (var i = 1; i < TF.length; i++) {
+      var k = TF[i][0], v = num($('tl_' + k).value);
+      if (!isFinite(v)) v = k === 'da0Now' ? o.da0New : fb[k];
+      if (!isFinite(v)) { toast(TF[i][1] + ' gerekli'); $('tl_' + k).focus(); return; }
+      o[k] = k === 'z0' ? Math.round(v) : v;
+    }
+    if (o.z0 < 8) { toast('z0 en az 8'); return; }
+    if (o.da0Now > o.da0New + 1e-6) { toast('da0 şimdi, yeni çaptan büyük olamaz'); return; }
+    if (o.da0New <= S.m * o.z0) { toast('da0 yeni, taksimat çapından (m·z0) büyük olmalı'); return; }
+    o.log.push({ d: new Date().toLocaleDateString('tr-TR'), da0: o.da0Now, H: o.H, n: 'Kayıt' });
+    var t = tools(); t.unshift(o); saveTools(t);
+    TF.forEach(function (r) { $('tl_' + r[0]).value = ''; });
+    renderTools(); toast('Çakı eklendi');
+  }
+  function updTool(id, fn) { var t = tools(); for (var i = 0; i < t.length; i++) if (t[i].id === id) { fn(t[i]); break; } saveTools(t); }
+  function renderTools() {
+    var box = $('tools'), ts = tools(); box.textContent = '';
+    $('tl-count').textContent = ts.length ? ts.length + ' çakı · iş: m' + S.m + ' z2=' + S.z2 : '';
+    if (!ts.length) { var e = document.createElement('p'); e.className = 'note'; e.textContent = 'Henüz çakı yok. Yukarıdan ekleyin.'; box.appendChild(e); return; }
+    var rows = ts.map(function (t) { return { t: t, c: GS.toolCheck(S, t) }; });
+    function rank(r) { return r.c.first === null ? -1000 + r.c.now.score : (r.c.okNow ? 1000 + r.c.life : 500 - r.c.grindTo); }
+    rows.sort(function (a, b) { return rank(b) - rank(a); });
+    rows.forEach(function (r, idx) {
+      var t = r.t, c = r.c, st, msg;
+      if (c.okNow) { st = 'pass'; msg = 'Bu işe UYGUN · kalan bileme ömrü ' + f(c.life, 2) + ' mm (da0 ' + f(c.lim, 2) + ' mm’ye kadar)'; }
+      else if (c.first !== null) { st = 'warn'; msg = f(c.grindTo, 2) + ' mm bileme sonrası uygun (da0 ' + f(c.first, 2) + ' → ' + f(c.lim, 2) + ' mm) · sonra ömür ' + f(c.life, 2) + ' mm'; }
+      else { st = 'fail'; msg = 'Bu işe uygun değil: ' + c.now.gates.filter(function (g) { return g.m < -1e-6; }).map(function (g) { return g.ad + ' ' + sg(g.m, 2); }).join(', '); }
+      if (c.hLeft <= 0) { st = 'fail'; msg += ' · Çakı boyu tükenmiş (H ≤ ' + GS.thr(S).hmin + ' mm)'; }
+      var last = t.log && t.log.length ? t.log[t.log.length - 1] : null;
+      var d = document.createElement('div'); d.className = 'gate ' + st;
+      d.innerHTML = '<span class="tag ' + st + '">' + (st === 'pass' ? (idx === 0 ? 'EN İYİ' : 'UYGUN') : st === 'warn' ? 'BİLE' : 'UYGUN DEĞİL') + '</span>' +
+        '<b>' + esc(t.name) + '</b> <span class="num" style="color:var(--mut);font-size:12px">z0 ' + t.z0 + (GS.gcd(t.z0, S.z2) === 1 ? '★' : ' (EBOB ' + GS.gcd(t.z0, S.z2) + ')') + '</span>' +
+        '<div class="m">da0 ' + f(t.da0Now, 2) + ' mm · x0 ' + sg(c.x0Now, 4) + ' · H ' + f(t.H, 1) + ' mm · αk ' + f(t.alphaK, 1) + '°</div>' +
+        '<p>' + esc(msg) + '</p>' +
+        (last ? '<p>Son kayıt: ' + esc(last.d) + ' (' + esc(last.n || 'Bileme') + ')</p>' : '') +
+        '<div class="row" style="margin-top:8px"><input class="rg" type="text" inputmode="decimal" placeholder="Bileme sonrası ölçülen da0"><button class="sec fix rgb">Bileme kaydet</button></div>' +
+        '<div class="row" style="margin-top:8px"><button class="pri ld">Tasarıma yükle</button><button class="hs">Geçmiş</button><button class="dng fix dl">Sil</button></div>' +
+        '<div class="hist" style="display:none;margin-top:8px"></div>';
+      d.querySelector('.rgb').onclick = function () {
+        var v = num(d.querySelector('.rg').value);
+        if (!isFinite(v) || v >= t.da0Now || v <= S.m * t.z0) { toast('Ölçü, şimdiki çaptan (' + f(t.da0Now, 2) + ') küçük olmalı'); return; }
+        var db = (t.da0Now - v) / (2 * Math.tan(t.alphaK * GS.D2R));
+        updTool(t.id, function (x) { x.da0Now = v; x.H = +(x.H - db).toFixed(2); x.log = x.log || []; x.log.push({ d: new Date().toLocaleDateString('tr-TR'), da0: v, H: x.H, n: 'Bileme Δb ' + db.toFixed(2) + ' mm' }); });
+        renderTools(); toast('Bileme kaydedildi: Δb ' + f(db, 2) + ' mm');
+      };
+      d.querySelector('.ld').onclick = function () {
+        S.z0 = t.z0; S.da0max = t.da0Now; S.x0 = +c.x0Now.toFixed(4); S.alphaK = t.alphaK; S.dB = t.dB; S.H = t.H;
+        S.da0min = c.lim !== null ? +c.lim.toFixed(2) : t.da0Now;
+        zScan = {}; save(); buildForms(); render(); tab('t_des'); toast('“' + t.name + '” tasarıma yüklendi');
+      };
+      d.querySelector('.hs').onclick = function () {
+        var h = d.querySelector('.hist');
+        if (h.style.display === 'none') {
+          h.innerHTML = '<table><thead><tr><th>Tarih</th><th>da0</th><th>H</th><th>Not</th></tr></thead><tbody>' + (t.log || []).slice().reverse().map(function (l) {
+            return '<tr><td>' + esc(l.d) + '</td><td>' + f(+l.da0, 2) + '</td><td>' + f(+l.H, 1) + '</td><td style="text-align:left">' + esc(l.n || '') + '</td></tr>';
+          }).join('') + '</tbody></table>';
+          h.style.display = 'block';
+        } else h.style.display = 'none';
+      };
+      d.querySelector('.dl').onclick = function () {
+        if (!confirm('“' + t.name + '” listeden silinsin mi?')) return;
+        saveTools(tools().filter(function (x) { return x.id !== t.id; })); renderTools();
+      };
+      box.appendChild(d);
+    });
+  }
+
+  /* ---------- ölçümden x0 ---------- */
+  var lastX0 = null;
+  function calcX0() {
+    var z = Math.round(num($('mx_z0').value)), M = num($('mx_mdk').value), W = num($('mx_wk').value), k = Math.round(num($('mx_k').value));
+    var out = [];
+    if (!(z >= 8)) { toast('z0 girin'); return; }
+    if (!(k >= 2)) k = GS.kOf(S, z);
+    var a = isFinite(M) ? GS.x0FromMdK(S, z, M) : NaN, b = isFinite(W) ? GS.x0FromWk(S, z, k, W) : NaN;
+    if (isFinite(M)) out.push(isFinite(a) ? 'MdK → x0 = <b>' + sg(a, 4) + '</b>' : 'MdK değeri bu z0 için mantıksız');
+    if (isFinite(W)) out.push('Wk0 (k=' + k + ') → x0 = <b>' + sg(b, 4) + '</b>');
+    if (isFinite(a) && isFinite(b)) out.push('Fark: ' + f(Math.abs(a - b), 4) + (Math.abs(a - b) > 0.02 ? ' — ölçümleri kontrol edin' : ' — tutarlı'));
+    if (!out.length) { toast('MdK veya Wk0 girin'); return; }
+    lastX0 = isFinite(a) ? a : (isFinite(b) ? b : null);
+    out.push('<span style="color:var(--mut)">m=' + S.m + ', αn=' + S.alphaN + '°, pim Ø' + S.Dm0 + ' (iş ayarından). Önerilen k = ' + GS.kOf(S, z) + '</span>');
+    $('mx_res').innerHTML = out.join('<br>');
+  }
+
+  /* ---------- tema, eşikler, paylaşım, güncelleme ---------- */
+  var THL = [['tip', 'Diş başı payı (mm)'], ['prot', 'Protuberans payı (mm)'], ['aw', 'Min αw (°)'], ['troch', 'Trochoid (mm)'], ['c0i', 'c0 iç (·m)'], ['c0e', 'c0 dış (·m)'],
+    ['wall', 'Et kalınlığı (·m)'], ['slen', 'Maks F/d0'], ['alk', 'Min αk (°)'], ['rootLo', 'Kök eksik tol. (mm)'], ['rootHi', 'Kök fazla maks (·m)'], ['hmin', 'Min çakı H (mm)']];
+  function buildThr() {
+    var T = GS.thr(S);
+    $('thrf').innerHTML = THL.map(function (r) { return '<div><label for="th_' + r[0] + '">' + r[1] + '</label><input id="th_' + r[0] + '" data-th="' + r[0] + '" type="text" inputmode="decimal" value="' + T[r[0]] + '"' + (S.thr && isFinite(S.thr[r[0]]) ? ' style="border-color:var(--amb)"' : '') + '></div>'; }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('input[data-th]'), function (el) {
+      el.addEventListener('change', function () {
+        var k = el.getAttribute('data-th'), v = num(el.value);
+        if (!isFinite(v)) { el.value = GS.thr(S)[k]; toast('Geçersiz sayı'); return; }
+        S.thr = S.thr || {}; S.thr[k] = v; zScan = {}; save(); buildThr(); render(); toast('Eşik güncellendi');
+      });
+    });
+  }
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = '#0b1120';
+  }
+  function enc(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function dec(x) { x = x.replace(/-/g, '+').replace(/_/g, '/'); while (x.length % 4) x += '='; return JSON.parse(decodeURIComponent(escape(atob(x)))); }
+  function shareUrl() { return location.origin + location.pathname + '#s=' + enc(S); }
+  function importFrom(text, ask) {
+    var i = String(text).indexOf('#s='); if (i < 0) { toast('Bağlantıda ayar bulunamadı'); return false; }
+    try {
+      var o = sanitize(dec(String(text).slice(i + 3).trim()));
+      if (ask && !confirm('Paylaşılan iş ayarları yüklensin mi? Mevcut değerlerin üzerine yazılır.')) return false;
+      S = o; zScan = {}; save(); return true;
+    } catch (e) { toast('Bağlantı okunamadı'); return false; }
+  }
+  function setupSW() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) { $('b-upd').disabled = true; return; }
+    var reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (reloading) return; reloading = true; location.reload(); });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      function show(w) { $('upd').classList.add('on'); $('upd-b').onclick = function () { w.postMessage('skip'); }; }
+      if (reg.waiting && navigator.serviceWorker.controller) show(reg.waiting);
+      reg.addEventListener('updatefound', function () {
+        var w = reg.installing; if (!w) return;
+        w.addEventListener('statechange', function () { if (w.state === 'installed' && navigator.serviceWorker.controller) show(w); });
+      });
+      $('b-upd').onclick = function () { toast('Kontrol ediliyor…'); reg.update().then(function () { setTimeout(function () { if (!reg.waiting && !reg.installing) toast('Uygulama güncel (v' + APP_VERSION + ')'); }, 1200); }, function () { toast('Bağlantı yok, sonra deneyin'); }); };
+      setInterval(function () { reg.update().catch(function () {}); }, 3600 * 1000);
+    }).catch(function () {});
   }
 
   /* ---------- bağlantılar ---------- */
   function init() {
-    buildForms();
+    var th = 'dark'; try { th = localStorage.getItem('gsp_theme') || 'dark'; } catch (e) {}
+    applyTheme(th); $('theme').value = th;
+    $('theme').onchange = function () { applyTheme(this.value); try { localStorage.setItem('gsp_theme', this.value); } catch (e) {} if ($('t_sim').classList.contains('on')) draw(); };
+    if (location.hash.indexOf('#s=') === 0) {
+      importFrom(location.hash, true);
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    $('ver').textContent = 'v' + APP_VERSION;
+    buildForms(); buildToolForm(); buildThr();
+    $('tl-add').onclick = addTool;
+    $('mx_go').onclick = calcX0;
+    $('mx_use').onclick = function () { if (lastX0 === null) { toast('Önce hesaplayın'); return; } $('tl_x0New').value = lastX0.toFixed(4); if (!$('tl_z0').value) $('tl_z0').value = $('mx_z0').value; toast('x0 çakı formuna aktarıldı'); $('tl_x0New').scrollIntoView({ block: 'center' }); };
+    $('b-link').onclick = function () { var u = shareUrl(); if (navigator.share) navigator.share({ title: 'GearShaper Pro iş ayarları', url: u }).catch(function () {}); else copyText(u); };
+    $('b-print').onclick = function () { tab('t_card'); setTimeout(function () { window.print(); }, 50); };
+    $('imp-b').onclick = function () { if (importFrom($('imp').value, false)) { $('imp').value = ''; buildForms(); buildThr(); render(); tab('t_des'); toast('Ayarlar yüklendi'); } };
+    $('thr-reset').onclick = function () { S.thr = {}; zScan = {}; save(); buildThr(); render(); toast('Eşikler varsayılana döndü'); };
+    $('sheet').onclick = function (e) { if (e.target.id === 'sheet' || e.target.id === 'sh-x') $('sheet').classList.remove('on'); };
+    document.addEventListener('click', function (e) {
+      var h = e.target && e.target.closest && e.target.closest('.hlp'); if (!h) return;
+      e.preventDefault(); e.stopPropagation();
+      var k = h.getAttribute('data-h'); $('sh-b').textContent = HELP[k] || ''; $('sh-t').textContent = h.parentNode.textContent.replace('?', '').trim();
+      $('sheet').classList.add('on');
+    }, true);
     $('gtype').onchange = function () { S.gearType = this.value; zScan = {}; save(); render(); };
     $('conv').onchange = function () { S.conv = this.value; zScan = {}; save(); render(); };
     $('i_z0').addEventListener('change', function () { onField(this); });
@@ -622,7 +933,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     $('zp').onclick = function () { S.z0 = S.z0 + 1; save(); render(); };
     $('chips').onclick = function (e) { var z = e.target.getAttribute && e.target.getAttribute('data-z'); if (z) { S.z0 = +z; save(); render(); } };
     $('btn-solve').onclick = solve; $('btn-scan').onclick = function () { setTimeout(scanAll, 20); toast('Taranıyor…'); };
-    $('btn-reset').onclick = function () { if (confirm('Tüm değerler örnek işe sıfırlansın mı?')) { S = Object.assign({}, DEF); zScan = {}; save(); buildForms(); render(); } };
+    $('btn-reset').onclick = function () { if (confirm('Tüm değerler örnek işe sıfırlansın mı?')) { S = sanitize(null); zScan = {}; save(); buildForms(); render(); } };
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { tab(b.getAttribute('data-t')); }; });
     $('sn').onclick = function () { simNew = true; this.className = 'pri'; $('sw').className = ''; draw(); };
     $('sw').onclick = function () { simNew = false; this.className = 'pri'; $('sn').className = ''; draw(); };
@@ -643,8 +954,8 @@ if (false && typeof module !== 'undefined') module.exports = GS;
       try { localStorage.setItem(JOBS, JSON.stringify(js.slice(0, 30))); $('jname').value = ''; renderJobs(); toast('Kaydedildi'); } catch (e) { toast('Hafıza dolu'); }
     };
     renderJobs(); render();
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
-    window.GSAPP = { S: function () { return S; }, solve: solve, scanAll: scanAll, render: render, tab: tab };
+    setupSW();
+    window.GSAPP = { S: function () { return S; }, solve: solve, scanAll: scanAll, render: render, tab: tab, shareUrl: shareUrl };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
