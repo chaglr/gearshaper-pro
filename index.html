@@ -302,6 +302,33 @@ nav .dot{position:absolute;top:4px;left:calc(50% + 9px);width:9px;height:9px;bor
  .printme{border:0!important;background:#fff!important;padding:0!important;margin:0!important;border-radius:0}
  pre{color:#000!important;font-size:9.5pt;white-space:pre-wrap;overflow:visible}
 }
+
+/* ===== Simülasyon: tek ekran + tam ekran (v7.1) ===== */
+body.sim .lt{display:none}
+body.sim #cbar{opacity:1!important;visibility:visible!important}
+body.sim{overflow:hidden}
+#t_sim.on{position:fixed;left:0;right:0;top:calc(44px + var(--sat));bottom:calc(49px + var(--sab));display:flex;flex-direction:column;gap:8px;padding:8px 12px;z-index:5;max-width:900px;margin:0 auto}
+.simbar{display:flex;gap:8px;align-items:center}
+.simbar .seg{flex:1;grid-template-columns:1fr 1fr 1fr}
+.seg button .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.seg button .dd{background:linear-gradient(90deg,#ff9f0a 50%,#bf5af2 50%)}
+.icb{flex:0 0 44px;width:44px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:11px;background:var(--fill);color:var(--tx)}
+.icb svg,#zbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#t_sim #cv-wrap{flex:1;height:auto;min-height:0;max-height:none;margin-top:0}
+#hud{right:auto!important;max-width:calc(100% - 70px)}
+#zbtn{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:8px}
+#zbtn button{width:44px;height:44px;padding:0;border-radius:22px;background:rgba(44,44,46,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#f2f2f7;font-size:22px;font-weight:500;display:flex;align-items:center;justify-content:center}
+#leg{justify-content:flex-start!important;gap:4px 12px!important}
+.simctl{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;padding:2px 4px}
+.simctl label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2);min-width:0}
+.simctl input[type=range]{flex:1;min-width:0;height:28px;margin:0}
+.simctl b{font:600 13px var(--mono);color:var(--tx);min-width:46px;text-align:right}
+body.simfs #t_sim.on{top:0;bottom:0;z-index:95;background:var(--bg);max-width:none;padding:calc(var(--sat) + 8px) calc(env(safe-area-inset-right,0px) + 10px) calc(var(--sab) + 8px) calc(env(safe-area-inset-left,0px) + 10px)}
+body.simfs nav,body.simfs #cbar,body.simfs #upd{display:none!important}
+
+.simbar .seg button{padding:0 4px;font-size:15px}
+#hud div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud{font-size:11.5px!important;padding:6px 8px!important}
 </style>
 </head>
 <body>
@@ -362,13 +389,17 @@ nav .dot{position:absolute;top:4px;left:calc(50% + 9px);width:9px;height:9px;bor
 
 <!-- ============ SİMÜLASYON ============ -->
 <section id="t_sim" class="tab">
-  <div class="seg"><button id="sn" class="on">Yeni çakı</button><button id="sw">Bilenmiş çakı</button></div>
-  <div id="cv-wrap"><canvas id="cv"></canvas><div id="hud"></div><div id="leg"><span><i style="background:#ff9f0a"></i>Çakı</span><span><i style="background:#64d2ff"></i>İş parçası</span><span><i class="d" style="border-color:#30d158"></i>Hedef dip</span><span><i class="d" style="border-color:#ff453a"></i>Kesilen dip</span></div></div>
-  <div class="grp mt12">
-    <div class="r sl"><span class="kw"><label for="zoom">Yakınlaştırma</label></span><input id="zoom" type="range" min="1" max="6" step="0.1" value="3.8"><b id="lz"></b></div>
-    <div class="r sl"><span class="kw"><label for="roll">Yuvarlanma φ</label></span><input id="roll" type="range" min="-20" max="20" step="0.5" value="0"><b id="lr"></b></div>
+  <div class="simbar">
+    <div class="seg s3" role="tablist"><button id="sn" class="on"><i class="dot" style="background:#ff9f0a"></i>Yeni</button><button id="sw"><i class="dot" style="background:#bf5af2"></i>Bilenmiş</button><button id="sb"><i class="dot dd"></i>İkisi</button></div>
+    <button class="icb" id="sfs" aria-label="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
-  <p class="ft">Kırmızı alan çakının kesemediği (sığ kalan) bölgedir. Dişlileri döndürmek için çizim üzerinde sağa-sola sürükleyin.</p>
+  <div id="cv-wrap"><canvas id="cv"></canvas><div id="hud"></div>
+    <div id="zbtn"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button><button id="zrs" aria-label="Sıfırla"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button></div>
+    <div id="leg"></div></div>
+  <div class="simctl">
+    <label for="zoom"><span>Ölçek</span><input id="zoom" type="range" min="1" max="8" step="0.1" value="3.8"><b id="lz"></b></label>
+    <label for="roll"><span>φ</span><input id="roll" type="range" min="-20" max="20" step="0.5" value="0"><b id="lr"></b></label>
+  </div>
 </section>
 
 <!-- ============ TAKIMLAR ============ -->
@@ -653,7 +684,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '7.0';
+  var APP_VERSION = '7.1';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -677,7 +708,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     conv: 'Boşluk esaslı: x2 < 0 boşluğu daraltır. DIN diş kalınlığı: x2 < 0 dişi inceltir, yani iç dişlide boşluğu genişletir. Çizimdeki ölçülerle karşılaştırıp seçin.',
     tools: 'Çakının yeni çapı (da0 yeni) ve o çaptaki x0 ile kaydedilir. Bileme ile çap ve x0 birlikte azalır; uygulama hangi çap aralığında bu işi doğru keseceğini ve kalan bileme ömrünü hesaplar.'
   };
-  var S = load(KEY), D = null, simNew = true, zScan = {};
+  var S = load(KEY), D = null, simMode = 'new', zScan = {};
   /* [anahtar, etiket, birim] — gruplar */
   var WPG = {
     wpf1: [['m', 'Modül m', 'mm'], ['z2', 'Diş sayısı z2', ''], ['alphaN', 'Kavrama açısı αn', '°'], ['x2', 'Profil kaydırma x2', ''], ['da2', 'Diş üstü çapı da2', 'mm'], ['hr', 'Diş yüksekliği hr', 'mm'], ['F', 'Diş genişliği F', 'mm']],
@@ -912,56 +943,81 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     }
     ctx.closePath();
   }
+  var SIMC = { new: { c: '#ff9f0a', f: 'rgba(255,159,10,.20)', n: 'Yeni çakı' }, worn: { c: '#bf5af2', f: 'rgba(191,90,242,.20)', n: 'Bilenmiş çakı' } };
   function draw() {
     var cv = $('cv'), wr = $('cv-wrap'), dpr = window.devicePixelRatio || 1, W = wr.clientWidth, H = wr.clientHeight;
     if (!W || !H || !D) return;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#0b0b0e'; ctx.fillRect(0, 0, W, H);
-    var st = simNew ? D.nw : D.wn, p = S, wp = D.wp, internal = p.gearType === 'internal';
+    var p = S, wp = D.wp, internal = p.gearType === 'internal';
+    var list = simMode === 'both' ? [['worn', D.wn], ['new', D.nw]] : simMode === 'worn' ? [['worn', D.wn]] : [['new', D.nw]];
     var zoom = num($('zoom').value) || 3.8, roll = num($('roll').value) || 0;
     $('lz').textContent = zoom.toFixed(1) + 'x'; $('lr').textContent = roll.toFixed(1) + '°';
-    var short = st.rootD < -0.02;
-    $('hud').innerHTML = 'aw <b style="color:#ff9f0a">' + f(st.aw, 3) + '</b> mm · da0 <b style="color:#ff9f0a">' + f(st.da0, 2) + '</b><br>' +
-      (short ? '<b style="color:#ff453a">Diş dibi ' + f(-st.rootD / 2, 2) + ' mm sığ (radyal)</b>' : '<b style="color:#30d158">Diş dibi tam kesiliyor</b>');
-    if (st.lock || !(st.aw > 0)) { ctx.fillStyle = '#ff453a'; ctx.font = '14px system-ui'; ctx.fillText('Kavrama çözülemedi (αw kilitli)', 16, H / 2); return; }
-    var roll0 = roll * GS.D2R, roll2 = (internal ? 1 : -1) * roll0 * p.z0 / p.z2;
+    var hud = '', minCut = Infinity, bad = false;
+    list.slice().reverse().forEach(function (it) {
+      var st = it[1], col = SIMC[it[0]].c, sh = st.rootD < -0.02;
+      if (st.df2Cut < minCut) minCut = st.df2Cut;
+      if (st.lock || !(st.aw > 0)) bad = true;
+      hud += '<div><b style="color:' + col + '">' + (it[0] === 'new' ? 'Yeni' : 'Bil.') + '</b> aw ' + f(st.aw, 2) + ' da0 ' + f(st.da0, 2) + ' ' +
+        (sh ? '<b style="color:#ff453a">dip −' + f(-st.rootD / 2, 2) + '</b>' : '<b style="color:#30d158">dip ✓</b>') + '</div>';
+    });
+    $('hud').innerHTML = hud;
+    var anyShort = list.some(function (it) { return it[1].rootD < -0.02; });
+    $('leg').innerHTML = list.slice().reverse().map(function (it) { return '<span><i style="background:' + SIMC[it[0]].c + '"></i>' + SIMC[it[0]].n + '</span>'; }).join('') +
+      '<span><i style="background:#64d2ff"></i>İş parçası</span><span><i class="d" style="border-color:#30d158"></i>Hedef dip</span>' +
+      (anyShort ? '<span><i style="background:rgba(255,69,58,.55)"></i>Sığ kalan</span>' : '');
+    if (bad) { ctx.fillStyle = '#ff453a'; ctx.font = '14px system-ui'; ctx.fillText('Kavrama çözülemedi (αw kilitli)', 16, H / 2); return; }
+    var st0 = D.nw, roll0 = roll * GS.D2R, roll2 = (internal ? 1 : -1) * roll0 * p.z0 / p.z2;
     var sc = (Math.min(W, H) / (p.m * 16)) * (zoom / 3.8);
-    var meshX = internal ? (st.df2Req / 2 + p.da2 / 2) / 2 : (p.da2 / 2 + st.df2Req / 2) / 2;
+    var meshX = (st0.df2Req / 2 + p.da2 / 2) / 2;
     ctx.save(); ctx.translate(W / 2 - meshX * sc, H / 2); ctx.scale(sc, sc);
     var lw = 1 / sc, iN = GS.inv(wp.aN), i, cs;
-    var rb2 = st.db2 / 2, rt2 = p.da2 / 2, rr2 = st.df2Req / 2, pitch2 = 2 * Math.PI / p.z2;
-    // --- iş parçası (tam dişli, gövde dolu)
+    var rb2 = st0.db2 / 2, rt2 = p.da2 / 2, rr2 = st0.df2Req / 2, pitch2 = 2 * Math.PI / p.z2;
     ctx.beginPath();
     if (internal) {
       cs = []; for (i = 0; i < p.z2; i++) cs.push(i * pitch2 + roll2);
-      gearPath(ctx, rb2, Math.max(rb2 + 1e-6, rt2), rr2, cs, wp.e2Pre / st.d2 + iN, true);
+      gearPath(ctx, rb2, Math.max(rb2 + 1e-6, rt2), rr2, cs, wp.e2Pre / st0.d2 + iN, true);
       ctx.moveTo(rr2 + 3 * p.m, 0); ctx.arc(0, 0, rr2 + 3 * p.m, 0, 2 * Math.PI, true);
     } else {
       cs = []; for (i = 0; i < p.z2; i++) cs.push((i + 0.5) * pitch2 + roll2);
-      gearPath(ctx, rb2, Math.max(rb2 + 1e-6, rr2), rt2, cs, (Math.PI * p.m - wp.e2Pre) / st.d2 + iN, false);
+      gearPath(ctx, rb2, Math.max(rb2 + 1e-6, rr2), rt2, cs, (Math.PI * p.m - wp.e2Pre) / st0.d2 + iN, false);
     }
-    ctx.fillStyle = 'rgba(100,210,255,.16)'; ctx.fill('evenodd');
-    ctx.strokeStyle = '#64d2ff'; ctx.lineWidth = 1.8 * lw; ctx.stroke();
-    // --- sığ kalan bölge
-    if (short && internal) {
-      ctx.beginPath(); ctx.arc(0, 0, rr2, -0.5, 0.5, false); ctx.arc(0, 0, st.df2Cut / 2, 0.5, -0.5, true); ctx.closePath();
-      ctx.fillStyle = 'rgba(255,69,58,.32)'; ctx.fill();
+    ctx.fillStyle = 'rgba(100,210,255,.14)'; ctx.fill('evenodd');
+    ctx.strokeStyle = '#64d2ff'; ctx.lineWidth = 1.6 * lw; ctx.stroke();
+    if (anyShort && internal && isFinite(minCut)) {
+      ctx.beginPath(); ctx.arc(0, 0, rr2, -0.5, 0.5, false); ctx.arc(0, 0, minCut / 2, 0.5, -0.5, true); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,69,58,.35)'; ctx.fill();
     }
-    // --- diş dibi çizgileri (tam daire)
-    ctx.setLineDash([5 * lw, 4 * lw]); ctx.lineWidth = 1.4 * lw;
+    ctx.setLineDash([5 * lw, 4 * lw]); ctx.lineWidth = 1.5 * lw;
     ctx.beginPath(); ctx.arc(0, 0, rr2, 0, 2 * Math.PI); ctx.strokeStyle = '#30d158'; ctx.stroke();
-    if (st.df2Cut > 0) { ctx.beginPath(); ctx.arc(0, 0, st.df2Cut / 2, 0, 2 * Math.PI); ctx.strokeStyle = short ? '#ff453a' : '#ff9f0a'; ctx.stroke(); }
+    list.forEach(function (it) { var st = it[1]; if (st.df2Cut > 0) { ctx.beginPath(); ctx.arc(0, 0, st.df2Cut / 2, 0, 2 * Math.PI); ctx.strokeStyle = SIMC[it[0]].c; ctx.stroke(); } });
     ctx.setLineDash([]);
-    // --- çakı (tam dişli)
-    ctx.save(); ctx.translate(st.aw, 0);
-    var rb0 = st.db0 / 2, rt0 = st.da0 / 2, rf0 = Math.max(st.df0 / 2, rb0 + 1e-6), pitch0 = 2 * Math.PI / p.z0, off = internal ? 0 : Math.PI;
-    cs = []; for (i = 0; i < p.z0; i++) cs.push(i * pitch0 + roll0 + off);
-    ctx.beginPath(); gearPath(ctx, rb0, rf0, rt0, cs, st.s0 / st.d0 + iN, false);
-    ctx.fillStyle = 'rgba(255,159,10,.22)'; ctx.fill(); ctx.strokeStyle = '#ff9f0a'; ctx.lineWidth = 2 * lw; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, p.dB / 2, 0, 2 * Math.PI); ctx.strokeStyle = 'rgba(255,159,10,.5)'; ctx.lineWidth = 1 * lw; ctx.stroke();
-    ctx.restore(); ctx.restore();
+    list.forEach(function (it, n) {
+      var st = it[1], C = SIMC[it[0]];
+      ctx.save(); ctx.translate(st.aw, 0);
+      var rb0 = st.db0 / 2, rt0 = st.da0 / 2, rf0 = Math.max(st.df0 / 2, rb0 + 1e-6), pitch0 = 2 * Math.PI / p.z0, off = internal ? 0 : Math.PI, k;
+      var c2 = []; for (k = 0; k < p.z0; k++) c2.push(k * pitch0 + roll0 + off);
+      ctx.beginPath(); gearPath(ctx, rb0, rf0, rt0, c2, st.s0 / st.d0 + iN, false);
+      ctx.fillStyle = list.length > 1 && n === 0 ? 'rgba(191,90,242,.12)' : C.f; ctx.fill();
+      ctx.strokeStyle = C.c; ctx.lineWidth = (list.length > 1 && n === 0 ? 1.6 : 2) * lw; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, p.dB / 2, 0, 2 * Math.PI); ctx.strokeStyle = C.c; ctx.globalAlpha = .5; ctx.lineWidth = 1 * lw; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.restore();
+    });
+    ctx.restore();
   }
+  function setSim(m) {
+    simMode = m;
+    ['sn', 'sw', 'sb'].forEach(function (id, k) { $(id).className = ['new', 'worn', 'both'][k] === m ? 'on' : ''; });
+    draw();
+  }
+  function setFs(on) {
+    document.body.classList.toggle('simfs', on);
+    $('sfs').setAttribute('aria-label', on ? 'Tam ekrandan çık' : 'Tam ekran');
+    $('sfs').innerHTML = on ? '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    requestAnimationFrame(draw);
+  }
+  function setZoom(z) { $('zoom').value = Math.max(1, Math.min(8, z)).toFixed(1); draw(); }
 
   /* ---------- imalat kartı / kayıt ---------- */
   function specText() {
@@ -1012,6 +1068,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     $('lt-t').textContent = $('cb-t').textContent = TITLES[id] || '';
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === id); });
     window.scrollTo(0, 0); barState();
+    document.body.classList.toggle('sim', id === 't_sim'); if (id !== 't_sim') document.body.classList.remove('simfs');
     if (id === 't_sim') requestAnimationFrame(draw);
     if (id === 't_tool') renderTools();
   }
@@ -1263,13 +1320,31 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     $('btn-solve').onclick = solve; $('btn-scan').onclick = function () { setTimeout(scanAll, 20); toast('Taranıyor…'); };
     $('btn-reset').onclick = function () { if (confirm('Tüm değerler örnek işe sıfırlansın mı?')) { S = sanitize(null); zScan = {}; save(); buildForms(); render(); } };
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { tab(b.getAttribute('data-t')); }; });
-    $('sn').onclick = function () { simNew = true; this.className = 'on'; $('sw').className = ''; draw(); };
-    $('sw').onclick = function () { simNew = false; this.className = 'on'; $('sn').className = ''; draw(); };
+    $('sn').onclick = function () { setSim('new'); };
+    $('sw').onclick = function () { setSim('worn'); };
+    $('sb').onclick = function () { setSim('both'); };
+    $('sfs').onclick = function () { setFs(!document.body.classList.contains('simfs')); };
+    $('zin').onclick = function () { setZoom(num($('zoom').value) * 1.25); };
+    $('zout').onclick = function () { setZoom(num($('zoom').value) / 1.25); };
+    $('zrs').onclick = function () { $('roll').value = 0; setZoom(3.8); };
     $('zoom').oninput = draw; $('roll').oninput = draw; window.addEventListener('resize', function () { if ($('t_sim').classList.contains('on')) draw(); });
-    var cvw = $('cv-wrap'), dragX = null;
-    cvw.addEventListener('pointerdown', function (e) { dragX = e.clientX; try { cvw.setPointerCapture(e.pointerId); } catch (x) {} });
-    cvw.addEventListener('pointermove', function (e) { if (dragX === null) return; var r = $('roll'); r.value = Math.max(-20, Math.min(20, num(r.value) + (e.clientX - dragX) * 0.08)); dragX = e.clientX; draw(); });
-    cvw.addEventListener('pointerup', function () { dragX = null; }); cvw.addEventListener('pointercancel', function () { dragX = null; });
+    /* dokunma: tek parmak = döndür, iki parmak = yakınlaştır, çift dokunuş = sıfırla */
+    var cvw = $('cv'), pts = {}, pinch = null, lastTap = 0;
+    function pd() { var k = Object.keys(pts); if (k.length < 2) return 0; var a = pts[k[0]], b = pts[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
+    cvw.style.touchAction = 'none';
+    cvw.addEventListener('pointerdown', function (e) {
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY }; try { cvw.setPointerCapture(e.pointerId); } catch (x) {}
+      if (Object.keys(pts).length === 2) pinch = { d: pd(), z: num($('zoom').value) };
+      else { var now = Date.now(); if (now - lastTap < 300) { $('roll').value = 0; setZoom(3.8); } lastTap = now; }
+    });
+    cvw.addEventListener('pointermove', function (e) {
+      var p0 = pts[e.pointerId]; if (!p0) return;
+      var dx = e.clientX - p0.x; pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (pinch && Object.keys(pts).length >= 2) { var d = pd(); if (pinch.d > 0) setZoom(pinch.z * d / pinch.d); return; }
+      var r = $('roll'); r.value = Math.max(-20, Math.min(20, num(r.value) + dx * 0.08)); draw();
+    });
+    function up(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; }
+    cvw.addEventListener('pointerup', up); cvw.addEventListener('pointercancel', up);
     $('b-copy').onclick = function () { copyText(specText()); };
     $('b-share').onclick = function () { if (navigator.share) navigator.share({ title: 'GearShaper Pro imalat kartı', text: specText() }).catch(function () {}); else copyText(specText()); };
     $('b-json').onclick = function () {
