@@ -1,0 +1,42 @@
+# GearShaper Pro — Geliştirme Yol Haritası
+
+Son güncelleme: 29.11.2026 (v7.4)
+
+## 1. Öncelikli: Hesap motorunun doğrulanması
+
+Referans test için gerekenler:
+- Gerçek bir çakının imalat kartı veya etiketi: z0, da0, x0, varsa MdK, Wk0, αg0.
+- İş parçası çizimi: da2, df2 toleransları ve x2'nin hangi kurala göre yazıldığı.
+
+| # | Konu | Durum | Not |
+|---|------|-------|-----|
+| 1.1 | **x2 işaret kuralı** | Şüpheli, en kritik madde | Varsayılan "boşluk esaslı". Örnek işin verileri DIN kuralını gösteriyor. DIN ile da2 = 308 − 2·7·(1 − 0,385) = 299,39 mm, girilen 298,95 ile yakın. Boşluk esaslı ile 288,6 mm çıkıyor, uyuşmuyor. Doğrulanırsa varsayılanı DIN'e çevir. |
+| 1.2 | DIN kuralında çözümün tarama sınırına dayanması | Araştırılacak | Uygun çözümler x0 ≈ −0,85…−1,05 ve ha0* = 1,15'te çıkıyor; 1,15 tarama aralığının alt sınırı. Bu bir formül hatasına ya da aşırı sıkı bir diş dibi (hr) koşuluna işaret edebilir. |
+| 1.3 | **αg0 yanak profil açısı formülü** | Kaynakla kontrol edilecek | Koddaki: tan αg0 = tan α·cos γ − tan αk·sin γ → 24°29'. Yaygın formül: tan αg0 = tan α·(1 − tan γ·tan αk) → 24°48'. Aradaki ~19' fark taşlamada önemli. |
+| 1.4 | Tahmini sabitler | Değiştirilecek | dFf0 = kök + 0,65·m; dNf2 = da2 + 0,3·m; uç kalınlığından 2·(q+Δpr) düşülmesi. Bunlar standarttan gelmiyor; gerçek trochoid ve kök yuvarlağı hesabı eklenmeli. |
+| 1.5 | Trochoid boşluğu | Değiştirilecek | Basitleştirilmiş açı hesabı kullanılıyor. Yerine adım adım zarf (envelope) simülasyonu konmalı. |
+| 1.6 | MdK / Wk0 | Dış kaynakla doğrulanacak | Formüller standart. Ama şu ana kadar yalnızca kodun kendi içinde tutarlı olduğu test edildi (x0 → ölçü → x0). |
+
+Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, df2 kesilen = 2·aw + da0, Δb = Δda0 / (2·tan αk), bilemeyle x0'ın azalması.
+
+## 2. Özellikler
+
+- [ ] Adım adım kesme (zarf) simülasyonu: artılık, oyuntu ve sığ dip doğrudan görünsün.
+- [ ] Helis iç dişli desteği (β).
+- [ ] İngilizce dil seçeneği (Almanca önceliksiz).
+- [ ] QR kodla iş paylaşımı.
+- [ ] Logolu PDF imalat kartı.
+
+## 3. Arayüz ve cihazlar
+
+- [x] v7.0 Apple HIG yeniden tasarım (büyük başlık, gruplu listeler).
+- [x] v7.1 Tek ekran simülasyon, tam ekran, Yeni / Bilenmiş / İkisi renkleri.
+- [x] v7.2 Yüzen cam sekme çubuğu.
+- [x] v7.3 Hata taraması düzeltmeleri.
+- [x] v7.4 Telefon yatay / iPad / bilgisayar yerleşimi; fare tekerleği ve klavye kısayolları.
+- [ ] Gerçek iPhone'da doğrulanacaklar: iki parmakla yakınlaştırma, cam bulanıklığı, uzun basma engeli, yatay mod.
+
+## 4. Bilinen sınırlamalar
+
+- Veriler yalnızca cihazda tutuluyor. Telefon değişirse Kart > Yedekleme ile aktarılmalı.
+- iOS durum çubuğu ayarı, uygulama ana ekrana ilk eklendiğinde okunuyor.

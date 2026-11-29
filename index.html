@@ -362,6 +362,51 @@ body.simfs #t_sim.on{top:0!important;bottom:0!important}
 html{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
+
+/* ===== v7.4 — cihaza göre yerleşim =====
+   Telefon dikey: alt cam çubuk, tek sütun (varsayılan)
+   Telefon yatay / iPad / bilgisayar: solda dikey cam çubuk, iki sütun, yan panelli simülasyon */
+.col{min-width:0}
+@media (min-width:900px), (orientation:landscape) and (max-height:540px){
+  :root{--rail:calc(env(safe-area-inset-left,0px) + 12px + var(--navh) + 20px)}
+  body{padding-left:var(--rail);padding-right:calc(env(safe-area-inset-right,0px) + 20px);padding-bottom:28px!important}
+  main{max-width:1240px;padding:0}
+  .tab.on.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
+  #t_kin.on{max-width:860px}
+  nav#gnav{left:calc(env(safe-area-inset-left,0px) + 12px);top:50%;bottom:auto;width:var(--navh);height:auto;transform:translateY(-50%);transform-origin:0 50%;
+    grid-template-columns:1fr;grid-template-rows:repeat(5,56px)}
+  nav#gnav.mini{transform:translateY(-50%);opacity:1}
+  nav#gnav .ind{top:6px;left:6px;right:6px;width:auto;height:56px;transform:translateY(calc(var(--i) * 100%))}
+  nav#gnav button{height:56px}
+  #upd{left:var(--rail)!important;right:20px!important;bottom:16px!important}
+  /* simülasyon: solda çizim, sağda panel */
+  #t_sim.on{left:var(--rail)!important;right:calc(env(safe-area-inset-right,0px) + 16px)!important;top:calc(var(--sat) + 10px)!important;bottom:calc(var(--sab) + 10px)!important;max-width:none;padding:0;
+    display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto 1fr;grid-template-areas:"cv bar" "cv ctl";gap:12px 16px}
+  #t_sim .simbar{grid-area:bar;flex-direction:column;align-items:stretch}
+  #t_sim .simbar .seg{grid-template-columns:1fr;gap:4px}
+  #t_sim .simbar .seg button{height:40px;text-align:left;padding:0 12px}
+  #t_sim .simbar .icb{width:100%;flex:0 0 40px}
+  #t_sim #cv-wrap{grid-area:cv}
+  #t_sim .simctl{grid-area:ctl;grid-template-columns:1fr;align-content:start;gap:16px;padding:4px}
+  #t_sim .simctl label{flex-wrap:wrap}
+  #t_sim .simctl label span{flex:1 0 60%}
+  #t_sim .simctl input[type=range]{flex:1 0 100%;order:3}
+  body.simfs #t_sim.on{left:calc(env(safe-area-inset-left,0px) + 10px)!important;padding:0}
+}
+/* yatay telefonda başlıklar daha sıkı */
+@media (orientation:landscape) and (max-height:540px){
+  .lt{padding-top:calc(var(--sat) + 4px);padding-bottom:4px}
+  .lt h1{font-size:26px;line-height:32px}
+  .lt-top{min-height:22px}
+}
+/* bilgisayar: fareyle üzerine gelme */
+@media (hover:hover) and (pointer:fine){
+  nav#gnav button:hover{color:var(--tx)}
+  .r.act:hover,.chip:hover{filter:brightness(1.15)}
+}
+@media (orientation:landscape) and (max-height:540px){ .tiles{grid-template-columns:1fr 1fr!important} }
+@media (min-width:900px) and (max-width:1180px){ .tiles{grid-template-columns:1fr 1fr!important} }
+@media (orientation:landscape) and (max-height:540px) and (max-width:759px){ .tab.on.two{display:block} }
 </style>
 </head>
 <body>
@@ -376,7 +421,8 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
 </header>
 
 <!-- ============ TASARIM ============ -->
-<section id="t_des" class="tab on">
+<section id="t_des" class="tab on two">
+<div class="col">
   <div id="hero" class="hero ok"><div id="sum" class="status"></div><div class="tiles" id="tiles"></div></div>
 
   <div class="sh">Çakı</div>
@@ -390,6 +436,7 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
   </div>
   <p class="ft">★ = z2 ile asal. Tarama sonrası yeşil: uygun, turuncu: sınıra yakın. Otomatik çöz, seçili z0 için 8 kapıyı sağlayan ve bileme ömrü en uzun da0/x0 çiftini seçer; çözüm yoksa en az kötü uzlaşmayı gösterir.</p>
 
+</div><div class="col">
   <div class="sh">Yeni ve bilenmiş çakı</div>
   <div class="grp"><table class="rt"><thead><tr><th>Parametre</th><th class="n">Yeni</th><th class="w">Bilenmiş</th></tr></thead><tbody id="res"></tbody></table></div>
 
@@ -411,6 +458,7 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
     <div class="grp"><div id="wpf4"></div></div>
     <div class="grp mt24"><button class="r act dng" id="btn-reset">Örnek işe sıfırla</button></div>
   </details>
+</div>
 </section>
 
 <!-- ============ KONTROL ============ -->
@@ -436,20 +484,24 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
 </section>
 
 <!-- ============ TAKIMLAR ============ -->
-<section id="t_tool" class="tab">
+<section id="t_tool" class="tab two">
+<div class="col">
   <div class="sh">Bu işe uygunluk <span id="tl-count" class="shr"></span></div>
   <div id="tools"></div>
 
+</div><div class="col">
   <div class="sh">Atölye çakısı ekle <span class="hlp" data-h="tools" data-ht="Atölye çakısı ekle" role="button" aria-label="Yardım">?</span></div>
   <div class="grp"><div id="tlf"></div><div class="r btns"><button class="pri" id="tl-add">Çakı ekle</button></div></div>
 
   <div class="sh">Ölçümden x0 bul</div>
   <div class="grp"><div id="mxf"></div><div class="r btns"><button class="tint" id="mx_go">Hesapla</button><button class="gray" id="mx_use">Forma aktar</button></div></div>
   <div id="mx_res" class="ft"></div>
+</div>
 </section>
 
 <!-- ============ KART ============ -->
-<section id="t_card" class="tab">
+<section id="t_card" class="tab two">
+<div class="col">
   <div class="acts4">
     <button id="b-copy"><svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H7A2.5 2.5 0 0 0 4.5 6v7A2.5 2.5 0 0 0 7 15.5h1.5"/></svg>Kopyala</button>
     <button id="b-share"><svg viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5"/></svg>Paylaş</button>
@@ -465,6 +517,7 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
     <div id="jobs"></div>
   </div>
 
+</div><div class="col">
   <div class="sh">Bağlantıdan iş yükle</div>
   <div class="grp"><div class="r inl"><input id="imp" class="txt" type="text" placeholder="https://…#s=…" aria-label="Paylaşılan bağlantı"><button class="tint sm" id="imp-b">Yükle</button></div></div>
   <p class="ft">Ana ekrandaki uygulama linkleri Safari'de açar; paylaşılan linki buraya yapıştırın.</p>
@@ -484,6 +537,7 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
   <div class="sh">Kapı eşikleri</div>
   <div class="grp"><div id="thrf"></div><button class="r act" id="thr-reset">Varsayılana döndür</button></div>
   <p class="ft">Turuncu değerler varsayılandan farklıdır. Eşikler işle birlikte kaydedilir ve paylaşılır.</p>
+</div>
 </section>
 </main>
 
@@ -717,7 +771,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '7.3';
+  var APP_VERSION = '7.4';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -1410,6 +1464,21 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     });
     function up(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) pinch = null; }
     cvw.addEventListener('pointerup', up); cvw.addEventListener('pointercancel', up);
+    /* fare tekerleği = yakınlaştır; klavye: 1–5 sekmeler, ←/→ döndür, +/− ölçek, F tam ekran, Esc çık */
+    cvw.addEventListener('wheel', function (e) { e.preventDefault(); setZoom(num($('zoom').value) * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+    document.addEventListener('keydown', function (e) {
+      var tg = e.target && e.target.tagName; if (/^(INPUT|SELECT|TEXTAREA)$/.test(tg) || e.metaKey || e.ctrlKey || e.altKey) return;
+      var ids = ['t_des', 't_kin', 't_sim', 't_tool', 't_card'];
+      if (/^[1-5]$/.test(e.key)) { tab(ids[+e.key - 1]); return; }
+      if (!$('t_sim').classList.contains('on')) return;
+      var r = $('roll');
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { r.value = Math.max(-20, Math.min(20, num(r.value) + (e.key === 'ArrowLeft' ? -1 : 1))); draw(); e.preventDefault(); }
+      else if (e.key === '+' || e.key === '=') setZoom(num($('zoom').value) * 1.2);
+      else if (e.key === '-') setZoom(num($('zoom').value) / 1.2);
+      else if (e.key === 'f' || e.key === 'F') setFs(!document.body.classList.contains('simfs'));
+      else if (e.key === 'Escape') setFs(false);
+    });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { if ($('t_sim').classList.contains('on')) draw(); }, 250); });
     $('b-copy').onclick = function () { copyText(specText()); };
     $('b-share').onclick = function () { if (navigator.share) navigator.share({ title: 'GearShaper Pro imalat kartı', text: specText() }).catch(function () {}); else copyText(specText()); };
     $('b-json').onclick = function () {
