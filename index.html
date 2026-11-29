@@ -329,6 +329,34 @@ body.simfs nav,body.simfs #cbar,body.simfs #upd{display:none!important}
 .simbar .seg button{padding:0 4px;font-size:15px}
 #hud div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hud{font-size:11.5px!important;padding:6px 8px!important}
+
+/* ===== v7.2 — Liquid Glass yüzen sekme çubuğu ===== */
+:root{--navh:62px;--navb:max(10px,calc(var(--sab) - 6px))}
+#cbar{display:none!important}
+body{padding-bottom:calc(var(--navh) + var(--navb) + 24px)!important}
+nav#gnav{left:50%;right:auto;bottom:var(--navb);width:min(calc(100vw - 32px),420px);height:var(--navh);padding:6px;border-radius:calc(var(--navh) / 2);
+ transform:translateX(-50%);transform-origin:50% 100%;display:grid;grid-template-columns:repeat(5,1fr);
+ background:rgba(58,58,62,.42);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+ border:.5px solid rgba(255,255,255,.22);border-top:.5px solid rgba(255,255,255,.34);
+ box-shadow:0 10px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.18);
+ transition:transform .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+nav#gnav.mini{transform:translateX(-50%) scale(.84);opacity:.96}
+nav#gnav .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 5);border-radius:calc((var(--navh) - 12px) / 2);
+ background:rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);transform:translateX(calc(var(--i) * 100%));transition:transform .34s cubic-bezier(.2,.9,.25,1.15);pointer-events:none}
+nav#gnav button{height:100%;padding:0;justify-content:center;gap:0;color:rgba(235,235,245,.72);border-radius:calc((var(--navh) - 12px) / 2);z-index:1;font-size:0}
+nav#gnav button svg{width:27px;height:27px;stroke-width:1.8}
+nav#gnav button.on{color:#fff}
+nav#gnav button.on svg{stroke-width:2.2}
+nav#gnav .dot{top:9px;left:calc(50% + 8px);box-shadow:0 0 0 2px rgba(58,58,62,.9)}
+[data-theme=light] nav#gnav{background:rgba(255,255,255,.55);border-color:rgba(0,0,0,.08);border-top-color:rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.8)}
+[data-theme=light] nav#gnav .ind{background:rgba(0,0,0,.08);box-shadow:none}
+[data-theme=light] nav#gnav button{color:rgba(60,60,67,.7)}
+[data-theme=light] nav#gnav button.on{color:#000}
+[data-theme=light] nav#gnav .dot{box-shadow:0 0 0 2px #fff}
+#upd{bottom:calc(var(--navh) + var(--navb) + 12px)!important}
+/* simülasyon: üst çubuk yok, çubuğun üstünde biter */
+#t_sim.on{top:calc(var(--sat) + 6px)!important;bottom:calc(var(--navh) + var(--navb) + 8px)!important}
+body.simfs #t_sim.on{top:0!important;bottom:0!important}
 </style>
 </head>
 <body>
@@ -454,12 +482,12 @@ body.simfs nav,body.simfs #cbar,body.simfs #upd{display:none!important}
 </section>
 </main>
 
-<nav>
-  <button data-t="t_des" class="on"><svg viewBox="0 0 24 24"><path d="M19.68 10.16 L22.41 10.60 L22.41 13.40 L19.68 13.84 L18.74 16.13 L20.35 18.37 L18.37 20.35 L16.13 18.74 L13.84 19.68 L13.40 22.41 L10.60 22.41 L10.16 19.68 L7.87 18.74 L5.63 20.35 L3.65 18.37 L5.26 16.13 L4.32 13.84 L1.59 13.40 L1.59 10.60 L4.32 10.16 L5.26 7.87 L3.65 5.63 L5.63 3.65 L7.87 5.26 L10.16 4.32 L10.60 1.59 L13.40 1.59 L13.84 4.32 L16.13 5.26 L18.37 3.65 L20.35 5.63 L18.74 7.87Z" transform="translate(12 12) scale(.9) translate(-12 -12)"/><circle cx="12" cy="12" r="3.2"/></svg>Tasarım</button>
-  <button data-t="t_kin"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 12.3l2.8 2.8L16.2 9.6"/></svg>Kontrol<i class="dot" id="navdot"></i></button>
-  <button data-t="t_sim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Simülasyon</button>
-  <button data-t="t_tool"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Takımlar</button>
-  <button data-t="t_card"><svg viewBox="0 0 24 24"><path d="M6 3.5h8.5l4 4v13H6z"/><path d="M14.5 3.5v4h4M9 12h6.5M9 15.5h6.5"/></svg>Kart</button>
+<nav id="gnav" style="--i:0"><span class="ind" aria-hidden="true"></span>
+  <button data-t="t_des" class="on" aria-label="Tasarım" title="Tasarım"><svg viewBox="0 0 24 24"><path d="M19.68 10.16 L22.41 10.60 L22.41 13.40 L19.68 13.84 L18.74 16.13 L20.35 18.37 L18.37 20.35 L16.13 18.74 L13.84 19.68 L13.40 22.41 L10.60 22.41 L10.16 19.68 L7.87 18.74 L5.63 20.35 L3.65 18.37 L5.26 16.13 L4.32 13.84 L1.59 13.40 L1.59 10.60 L4.32 10.16 L5.26 7.87 L3.65 5.63 L5.63 3.65 L7.87 5.26 L10.16 4.32 L10.60 1.59 L13.40 1.59 L13.84 4.32 L16.13 5.26 L18.37 3.65 L20.35 5.63 L18.74 7.87Z" transform="translate(12 12) scale(.9) translate(-12 -12)"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+  <button data-t="t_kin" aria-label="Kontrol" title="Kontrol"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 12.3l2.8 2.8L16.2 9.6"/></svg><i class="dot" id="navdot"></i></button>
+  <button data-t="t_sim" aria-label="Simülasyon" title="Simülasyon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <button data-t="t_tool" aria-label="Takımlar" title="Takımlar"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></button>
+  <button data-t="t_card" aria-label="Kart" title="Kart"><svg viewBox="0 0 24 24"><path d="M6 3.5h8.5l4 4v13H6z"/><path d="M14.5 3.5v4h4M9 12h6.5M9 15.5h6.5"/></svg></button>
 </nav>
 <div id="toast" role="status"></div>
 <div id="upd"><span>Yeni sürüm hazır.</span><button class="pri sm" id="upd-b">Yenile</button></div>
@@ -684,7 +712,7 @@ if (false && typeof module !== 'undefined') module.exports = GS;
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '7.1';
+  var APP_VERSION = '7.2';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -1062,11 +1090,17 @@ if (false && typeof module !== 'undefined') module.exports = GS;
     });
   }
   var TITLES = { t_des: 'Tasarım', t_kin: 'Kontrol', t_sim: 'Simülasyon', t_tool: 'Takımlar', t_card: 'İmalat kartı' };
-  function barState() { $('cbar').classList.toggle('on', window.scrollY > $('lt').offsetHeight - 14); }
+  var lastY = 0;
+  function barState() {
+    var y = window.scrollY, n = $('gnav');
+    if (n) { if (y > lastY + 6 && y > 80) n.classList.add('mini'); else if (y < lastY - 6 || y < 40) n.classList.remove('mini'); }
+    lastY = y;
+  }
   function tab(id) {
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.classList.toggle('on', t.id === id); });
     $('lt-t').textContent = $('cb-t').textContent = TITLES[id] || '';
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === id); });
+    var ids = ['t_des', 't_kin', 't_sim', 't_tool', 't_card']; $('gnav').style.setProperty('--i', Math.max(0, ids.indexOf(id))); $('gnav').classList.remove('mini');
     window.scrollTo(0, 0); barState();
     document.body.classList.toggle('sim', id === 't_sim'); if (id !== 't_sim') document.body.classList.remove('simfs');
     if (id === 't_sim') requestAnimationFrame(draw);
