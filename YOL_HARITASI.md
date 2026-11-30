@@ -17,6 +17,23 @@ Referans test için gerekenler:
 | 1.5 | Trochoid boşluğu | Değiştirilecek | Basitleştirilmiş açı hesabı kullanılıyor. Yerine adım adım zarf (envelope) simülasyonu konmalı. |
 | 1.6 | MdK / Wk0 | Dış kaynakla doğrulanacak | Formüller standart. Ama şu ana kadar yalnızca kodun kendi içinde tutarlı olduğu test edildi (x0 → ölçü → x0). |
 
+### Referans test 1 — 30.11.2026 (Özgün Makina Da5-02, iç dişli Z55 m3 α30° x0; çakı z0 36)
+
+| Kontrol | Gerçek değer | Uygulama | Sonuç |
+|---|---|---|---|
+| Çakı Wk0 (k=7) → x0 | x0 = 0,2597 (çakı programı) | 0,2597 | ✅ birebir |
+| Çakı x0 = 0,2597 → Wk0 | 58,86 mm | 58,860 mm | ✅ birebir |
+| İç dişli pim ölçüsü M1 (Ø5, x=0) | 158,063 mm (çizim) | 158,063 mm | ✅ birebir (bu formül uygulamada henüz yok) |
+| Pim 158,51 ↔ kesilen df | not: df Ø170,04 | 169,84 mm | ⚠️ 0,20 mm (çapta) fark — notların anlamı netleşmeli |
+| ha0* | 0,740 (da0 114) | çözücü 1,15–1,50 arasında arıyor | ❌ tarama aralığı dar — gerçek çakı aralığın dışında |
+
+Yeni yapılacaklar:
+- [ ] Çözücüde ha0* aralığını ~0,6–1,5'e genişlet (1.2'deki "sınıra dayanma" bunun sonucu olabilir).
+- [ ] İş parçası için pim ölçüsü M (iç/dış dişli, tek/çift diş) ve toleranstan kesme hedefi ekle.
+- [ ] 170,04 / 158,51 farkı: notların kaynağı (ölçüm mü, program çıktısı mı) netleşince tekrar karşılaştır.
+- [ ] αg0 ve yan boşluk açısı: çakı programının "Gelişmiş geometri" değerleriyle karşılaştır (programda ζ0 = 3°, uygulamanın formülü 0°52' veriyor; tanımlar farklı olabilir).
+- [ ] Bileme ömrü: "Aşınma" sekmesindeki değerlerle karşılaştır.
+
 Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, df2 kesilen = 2·aw + da0, Δb = Δda0 / (2·tan αk), bilemeyle x0'ın azalması.
 
 ## 2. Özellikler
