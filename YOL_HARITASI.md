@@ -1,6 +1,6 @@
 # GearShaper Pro — Geliştirme Yol Haritası
 
-Son güncelleme: 29.11.2026 (v7.4)
+Son güncelleme: 01.12.2026 (v7.5)
 
 ## 1. Öncelikli: Hesap motorunun doğrulanması
 
@@ -51,9 +51,12 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 - [x] v7.2 Yüzen cam sekme çubuğu.
 - [x] v7.3 Hata taraması düzeltmeleri.
 - [x] v7.4 Telefon yatay / iPad / bilgisayar yerleşimi; fare tekerleği ve klavye kısayolları.
+- [x] v7.5 Kesme verisi sekmesi: malzeme (37 çelik/döküm, paslanmaz dahil), çakı çeliği ve kaplama, bağlama rijitliği ile kesme hızı, çift strok sayısı, dönme ilerleme, radyal dalma ve süre önerisi. Değerler reçeteyle kaydedilir, imalat kartına eklenir.
 - [ ] Gerçek iPhone'da doğrulanacaklar: iki parmakla yakınlaştırma, cam bulanıklığı, uzun basma engeli, yatay mod.
 
 ## 4. Bilinen sınırlamalar
+
+- Kesme verisi katsayıları (temel hız = azdırma tablosunun ~%40'ı, dönme ilerleme, radyal dalma) genel tecrübe değerleri; gerçek vargel işleriyle doğrulanmalı.
 
 - Veriler yalnızca cihazda tutuluyor. Telefon değişirse Kart > Yedekleme ile aktarılmalı.
 - iOS durum çubuğu ayarı, uygulama ana ekrana ilk eklendiğinde okunuyor.
