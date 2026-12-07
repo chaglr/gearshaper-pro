@@ -63,3 +63,9 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 
 - Veriler yalnızca cihazda tutuluyor. Telefon değişirse Kart > Yedekleme ile aktarılmalı.
 - iOS durum çubuğu ayarı, uygulama ana ekrana ilk eklendiğinde okunuyor.
+
+## v7.8 — Vargel talaş kalınlığı
+- 2B alın kesiti kesme simülasyonu (yeni çakı, düz dişli): her paso için en büyük talaş kalınlığı (kesici kenardan önceki yüzeye en kısa uzaklık).
+- "Hedef talaş" alanı: 1. paso dönme ilerlemesi hedefe göre çözülür; finiş pasoları yalnız hedefi aşarsa düşürülür.
+- Föy değerleriyle (m6 dış, ASP30) model: DSF ≈0,45 / 2. paso ≈0,32 / 3. paso ≈0,19 mm. İç dişlide talaşlar belirgin incedir.
+- Açık: helis dişli (normal kesit), çakı aşınmış çapı, atölyede ölçülmüş talaşla doğrulama.

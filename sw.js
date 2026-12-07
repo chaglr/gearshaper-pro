@@ -1,4 +1,4 @@
-const CACHE = 'gearshaper-pro-v7.7';
+const CACHE = 'gearshaper-pro-v7.8';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-512-maskable.png',
   './azdirma/index.html', './azdirma/manifest.webmanifest', './azdirma/icon-180.png', './azdirma/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))
