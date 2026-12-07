@@ -421,6 +421,18 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
 #cut-tiles .tile:nth-child(n+3){border-top:.5px solid var(--sep)}
 #cut-tiles .tile:nth-child(even)::after{display:none}
 #cut-tiles .tile:nth-child(5){grid-column:1/-1}
+.adj{background:var(--card);border-radius:14px;padding:4px 14px 10px;margin:0 0 10px}
+.adj h5{margin:8px 0 2px;font-size:13px;font-weight:700;color:var(--acc);display:flex;justify-content:space-between;gap:8px}
+.adj h5 small{color:var(--sub,#8a8a8e);font-weight:500;font-size:12px;text-align:right}
+.ar{display:grid;grid-template-columns:1fr auto 32px;align-items:center;column-gap:8px;padding:6px 0 2px;border-top:.5px solid var(--sep)}
+.ar:first-of-type{border-top:0}
+.ar label{font-size:14px}
+.ar .av{font:14px var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.ar .av.auto{color:var(--sub,#8a8a8e)}
+.ar .rz{width:30px;height:30px;border:0;border-radius:15px;background:transparent;color:var(--acc);font-size:17px;visibility:hidden}
+.ar .rz.on{visibility:visible}
+.ar input[type=range]{grid-column:1/-1;width:100%;margin:4px 0 4px;accent-color:var(--acc);height:28px}
+.ar .rg{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11px;color:var(--sub,#8a8a8e);margin-top:-4px}
 .tsheet{background:#fbfbf7;color:#151515;border-radius:6px;padding:10px 8px 8px;font:11.5px/1.32 ui-monospace,Menlo,'Courier New',monospace;box-shadow:0 1px 3px rgba(0,0,0,.25);overflow-x:auto;-webkit-user-select:text;user-select:text}
 .tsheet .th{display:flex;border:1.5px solid #151515;margin-bottom:4px}
 .tsheet .th b{flex:0 0 auto;padding:6px 8px;border-right:1.5px solid #151515;font-size:13px;letter-spacing:.04em}
@@ -537,6 +549,9 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
   </div>
   <p class="ft" id="cut-rig"></p>
   <div id="cut-warn"></div>
+  <div class="sh">Paso ayarları</div>
+  <div id="cut-adj"></div>
+  <p class="ft">Sürgüyle her pasonun talaş hedefini, kesme hızını, dönme ilerlemesini ve radyal dalmasını aralık içinde seçin. Talaş hedefi verilirse dönme ilerleme ona göre hesaplanır; dönme ilerlemeyi elle seçerseniz talaş hedefi kalkar. ↺ = öneriye dön.</p>
   <div class="sh">Zaman etüdü föyü</div>
   <div id="cut-sheet" class="tsheet"></div>
   <p class="ft">Liebherr “Time Study Gear Shaping” föy düzeni. DH = ÇS = çift strok. * = elle girilen, L = Liebherr kuralı (finişte sabit talaş), ◎ = hedef talaş.</p>
@@ -556,8 +571,6 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
   <div class="grp"><div id="cutf3"></div></div>
   <div class="sh">Kesme</div>
   <div class="grp"><div id="cutf4"></div></div>
-  <div class="sh">Elle değer (boşsa öneri)</div>
-  <div class="grp"><div id="cutf5"></div></div>
   <div class="grp mt12"><div class="r btns"><button class="pri" id="cut-go">Hesapla</button></div></div>
 </div>
 </section>
@@ -1078,7 +1091,14 @@ var GSCUT = (function () {
   }
   /* 4 Liebherr föyünden (hepsi iç dişli): finiş pasolarında en büyük talaş ≈ 0,14 / 0,085 mm; DSF diş başına 8 çift strok */
   var LRULE = { h: [null, 0.14, 0.085], spt: 8 };
-  return { LRULE: LRULE, calc: calc, chipPass: chipPass, MATERIALS: MATERIALS, TOOLS: TOOLS, COATS: COATS };
+  /* sürgü aralıkları: föyler + Bianco/Maag + atölye sınırları */
+  function range(m, i, vmax, vmaxF) {
+    var pm8 = Math.PI * m / 8, r2 = function (v) { return Math.round(v * 100) / 100; };
+    return i === 0
+      ? { h: [0.05, 0.6, 0.005], vc: [8, Math.max(10, vmax || 30), 0.5], sc: [0.2, r2(pm8 * 1.25), 0.01], sr: [0.0005, 0.006, 0.0001] }
+      : { h: [0.03, 0.3, 0.005], vc: [8, Math.max(10, vmaxF || 40), 0.5], sc: [0.1, r2(pm8), 0.01], sr: [0.0005, 0.015, 0.0005] };
+  }
+  return { range: range, LRULE: LRULE, calc: calc, chipPass: chipPass, MATERIALS: MATERIALS, TOOLS: TOOLS, COATS: COATS };
 })();
 </script>
 <script>/* GearShaper Pro — arayüz (v7) */
@@ -1089,7 +1109,7 @@ var GSCUT = (function () {
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '8.4';
+  var APP_VERSION = '8.5';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -1146,7 +1166,7 @@ var GSCUT = (function () {
   };
   /* ---------- vargel kesme verisi (v7.5) ---------- */
   var CUTDEF = { mat: 'other', rm: 800, tool: 'asp2030', coat: 'tin', cool: 'wet', machine: 'cnc', ret: 'norm', rig: 'auto', tail: 'yes', dist: null,
-    passes: 3, d2: null, d3: null, finK: null, over: 8, nmax: null, vc1: null, vc2: null, vc3: null, sc1: null, sc2: null, sc3: null, sr1: null, sr2: null, sr3: null, shop: 1, hT: null, dsf: 'auto', vmax: 20, vmaxF: 25 };
+    passes: 3, d2: null, d3: null, finK: null, over: 8, nmax: null, vc1: null, vc2: null, vc3: null, sc1: null, sc2: null, sc3: null, sr1: null, sr2: null, sr3: null, shop: 1, hT: null, h1: null, h2: null, h3: null, dsf: 'auto', vmax: 20, vmaxF: 25 };
   var CUTSEL = { mat: GSCUT.MATERIALS.map(function (x) { return x[0]; }), tool: GSCUT.TOOLS.map(function (x) { return x[0]; }), coat: GSCUT.COATS.map(function (x) { return x[0]; }),
     cool: ['wet', 'dry'], machine: ['cnc', 'conv'], ret: ['norm', 'acc'], dsf: ['auto', 'normal', 'hard'], rig: ['auto', 'rigid', 'mid', 'weak'], tail: ['yes', 'no'] };
   function cleanCut(o) {
@@ -1157,11 +1177,12 @@ var GSCUT = (function () {
       else if (k === 'passes') { var pv = +o.passes; r.passes = pv === 1 || pv === 2 ? pv : 3; }
       else { var v = num(o[k]); r[k] = isFinite(v) && v > 0 ? v : (o[k] === null || o[k] === '' ? null : CUTDEF[k]); }
     }
+    if (ok2(r.hT) && !ok2(r.h1)) r.h1 = r.hT; r.hT = null;   /* v8.5: tek hedef → paso başına hedef */
     return r;
   }
   var CUTF1 = [['rm', 'Dayanım Rm', 'N/mm²']];
   var CUTF2 = [['dist', 'Uzaklık', 'mm', 'boş: 0']];
-  var CUTF3 = [['vmax', 'Kaba hız sınırı', 'm/dk', 'yok'], ['vmaxF', 'Finiş hız sınırı', 'm/dk', 'yok'], ['hT', 'Hedef talaş', 'mm', 'yok'], ['d2', '2. paso derinliği', 'mm', '0,5'], ['d3', '3. paso derinliği', 'mm', '0,3'], ['finK', 'Finiş hız katsayısı', '×', 'otomatik'], ['over', 'Strok fazlası', 'mm'], ['nmax', 'Azami çift strok', '/dk', 'yok']];
+  var CUTF3 = [['vmax', 'Kaba hız sınırı', 'm/dk', 'yok'], ['vmaxF', 'Finiş hız sınırı', 'm/dk', 'yok'], ['d2', '2. paso derinliği', 'mm', '0,5'], ['d3', '3. paso derinliği', 'mm', '0,3'], ['finK', 'Finiş hız katsayısı', '×', 'otomatik'], ['over', 'Strok fazlası', 'mm'], ['nmax', 'Azami çift strok', '/dk', 'yok'], ['shop', 'Atölye katsayısı', '×']];
   var CUTF4 = [['vc1', 'Hız, 1. paso', 'm/dk', 'öneri'], ['vc2', 'Hız, 2. paso', 'm/dk', 'öneri'], ['vc3', 'Hız, 3. paso', 'm/dk', 'öneri'],
     ['sc1', 'Dönme, 1. paso', 'mm', 'öneri'], ['sc2', 'Dönme, 2. paso', 'mm', 'öneri'], ['sc3', 'Dönme, 3. paso', 'mm', 'öneri'],
     ['sr1', 'Dalma, 1. paso', 'mm', 'öneri'], ['sr2', 'Dalma, 2. paso', 'mm', 'öneri'], ['sr3', 'Dalma, 3. paso', 'mm', 'öneri'], ['shop', 'Atölye katsayısı', '×']];
@@ -1173,13 +1194,13 @@ var GSCUT = (function () {
   }
   function cfld(r) { var v = S.cut[r[0]]; return fld('c_' + r[0], r[1], r[2], v === null || v === undefined ? '' : v, { h: 'c_' + r[0], attr: ' data-c="' + r[0] + '"', ph: r[3] }); }
   function buildCut() {
+    bindAdj();
     S.cut = cleanCut(S.cut);
     $('cutf1').innerHTML = selRow('c_mat', 'Malzeme', GSCUT.MATERIALS.map(function (m) { return [m[0], m[1], m[4]]; }), 'c_mat', 1) + CUTF1.map(cfld).join('');
     $('cutf2').innerHTML = selRow('c_tool', 'Çakı çeliği', GSCUT.TOOLS.map(function (t) { return [t[0], t[1]]; }), 'c_tool') + selRow('c_coat', 'Kaplama', GSCUT.COATS.map(function (t) { return [t[0], t[1]]; }), 'c_coat');
     $('cutf3').innerHTML = selRow('c_rig', 'Bağlama', [['auto', 'Otomatik öneri'], ['rigid', 'Rijit'], ['mid', 'Orta'], ['weak', 'Zayıf']], 'c_rig') + selRow('c_tail', 'Karşı destek', [['yes', 'Var'], ['no', 'Yok']], 'c_tail') + CUTF2.map(cfld).join('');
     $('cutf4').innerHTML = selRow('c_cool', 'Kesme', [['wet', 'Yağlı / sulu'], ['dry', 'Kuru']], 'c_cool') + selRow('c_passes', 'Paso', [['3', '3 paso (Liebherr: DSF + 2 finiş)'], ['2', '2 paso (DSF + finiş)'], ['1', '1 paso (yalnız DSF)']], 'c_passes') +
       selRow('c_machine', 'Tezgâh', [['cnc', 'CNC'], ['conv', 'Konvansiyonel']], 'c_machine') + selRow('c_ret', 'Geri dönüş', [['norm', 'Normal'], ['acc', 'Hızlandırılmış (LS…E)']], 'c_ret') + selRow('c_dsf', 'DSF dalma', [['auto', 'Otomatik (kaplamaya göre)'], ['normal', 'Normal: 0,004→0,002'], ['hard', 'Sert / yüksek hız: 0,001']], 'c_dsf') + CUTF3.map(cfld).join('');
-    $('cutf5').innerHTML = CUTF4.map(cfld).join('');
     ['mat', 'tool', 'coat', 'rig', 'tail', 'cool', 'passes', 'machine', 'ret', 'dsf'].forEach(function (k) { $('c_' + k).value = String(S.cut[k]); });
     Array.prototype.forEach.call(document.querySelectorAll('#t_cut [data-c]'), function (el) {
       el.addEventListener('change', function () { onCut(el); });
@@ -1211,8 +1232,56 @@ var GSCUT = (function () {
     if (!e || e.lock || !(e.aw > 0) || !(e.da0 > 0)) return null;
     return { m: S.m, alpha: S.alphaN, z0: e.z0, x0: e.x0, da0: e.da0, df0: e.df0, z2: S.z2, da2: S.da2, internal: S.gearType === 'internal', a: e.aw };
   }
+  /* ---- Paso ayarları: sürgüler ---- */
+  var adjDrag = false, adjBound = false;
+  var ADJ = [['h', 'Talaş hedefi', 'mm', 3], ['vc', 'Kesme hızı', 'm/dk', 1], ['sc', 'Dönme ilerleme', 'mm/ÇS', 2], ['sr', 'Radyal dalma', 'mm/ÇS', 4]];
+  function adjFmt(v, n) { return isFinite(v) ? v.toFixed(n).replace('.', ',') : '—'; }
+  function adjHTML(R, CH) {
+    var c = S.cut;
+    return R.passes.map(function (p, i) {
+      var k = i + 1, rg = GSCUT.range(S.m, i, c.vmax, c.vmaxF), hE = CH.hE && CH.hE[i], hS = CH.hS && CH.hS[i];
+      var hAct = i === 0 && isFinite(hS) ? Math.max(hS, hE || 0) : hE;
+      var info = 'talaş ' + (isFinite(hAct) ? adjFmt(hAct, 2) : CH.busy ? '…' : '—') + ' mm · ' + adjFmt(Math.PI * S.m / p.sc, 1) + ' ÇS/diş · ' + adjFmt(p.t, 1) + ' dk';
+      var rows = ADJ.map(function (a) {
+        var key = a[0] + k, r = rg[a[0]], man = ok2(c[key]), val, txt;
+        if (a[0] === 'h') {
+          var t = passT(i, p);
+          val = man ? c[key] : (t || hE || r[0]);
+          txt = man ? adjFmt(c[key], 3) : t ? 'L ' + adjFmt(t, 3) : 'yok (8 ÇS/diş)';
+        } else {
+          val = a[0] === 'vc' ? p.vc : a[0] === 'sc' ? p.sc : p.sr;
+          txt = adjFmt(val, a[3]) + (a[0] === 'sr' && i === 0 ? ' → ' + adjFmt(p.srF, 4) : '');
+        }
+        var v = Math.max(r[0], Math.min(r[1], val));
+        return '<div class="ar"><label for="adj_' + key + '">' + a[1] + ' <small>' + a[2] + '</small></label><span class="av' + (man ? '' : ' auto') + '" data-av="' + key + '">' + txt + '</span>' +
+          '<button class="rz' + (man ? ' on' : '') + '" data-rz="' + key + '" aria-label="Öneriye dön">↺</button>' +
+          '<input type="range" id="adj_' + key + '" data-k="' + key + '" data-n="' + a[3] + '" min="' + r[0] + '" max="' + r[1] + '" step="' + r[2] + '" value="' + v + '">' +
+          '<div class="rg"><span>' + adjFmt(r[0], a[3]) + '</span><span>' + adjFmt(r[1], a[3]) + '</span></div></div>';
+      }).join('');
+      return '<div class="adj"><h5><span>' + (i === 0 ? (R.passes.length > 1 ? '1. paso · DSF' : 'Tek paso · DSF') : k + '. paso · finiş') + '</span><small>' + info + '</small></h5>' + rows + '</div>';
+    }).join('');
+  }
+  function adjSet(key, v) {
+    S.cut[key] = v;
+    var t = key.charAt(0) === 'h' ? 'sc' : key.slice(0, 2) === 'sc' ? 'h' : null;   /* talaş hedefi ↔ dönme ilerleme birbirini dışlar */
+    if (t && v !== null) S.cut[t + key.slice(-1)] = null;
+    save(); cutRun();
+  }
+  function bindAdj() {
+    if (adjBound) return; adjBound = true;
+    var box = $('cut-adj');
+    ['pointerdown', 'touchstart'].forEach(function (ev) { box.addEventListener(ev, function (e) { if (e.target.type === 'range') adjDrag = true; }, { passive: true }); });
+    box.addEventListener('input', function (e) {
+      var el = e.target; if (el.type !== 'range') return;
+      var av = box.querySelector('[data-av="' + el.dataset.k + '"]'); if (av) { av.textContent = adjFmt(+el.value, +el.dataset.n); av.classList.remove('auto'); }
+    });
+    box.addEventListener('change', function (e) { var el = e.target; if (el.type !== 'range') return; adjDrag = false; adjSet(el.dataset.k, +el.value); });
+    box.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-rz]'); if (b) adjSet(b.dataset.rz, null); });
+  }
+  function userT(i) { return ok2(S.cut['h' + (i + 1)]); }
+  function passT(i, p) { return userT(i) ? S.cut['h' + (i + 1)] : i ? GSCUT.LRULE.h[p.j] : null; }
   function cutChipRun(g, geo) {
-    var tok = ++cutTok, c = S.cut, hT = ok2(c.hT) ? c.hT : null, scs = [], srs = [], hs = [], hS = [], hE = [], Q = [];
+    var tok = ++cutTok, c = S.cut, hT = ok2(c.h1) ? c.h1 : null, scs = [], srs = [], hs = [], hS = [], hE = [], Q = [];
     cutChip = { busy: true, hs: [], hS: [], hE: [] };
     if (!geo) { cutChip = { busy: false, hs: [], hS: [], hE: [], none: true }; return; }
     function Rc() { return GSCUT.calc(g, c, scs, srs); }
@@ -1236,7 +1305,7 @@ var GSCUT = (function () {
       if (i === 0) {
         Q.push(function () {                                     /* DSF sonu: dönme ilerleme */
           var R = Rc(), p = R.passes[0], fE = function (s) { return GSCUT.chipPass(geo, R, 0, s, 0, 'end'); }, h = fE(p.sc);
-          if (hT && !p.scMan && h > 0) Q.unshift(solver(fE, p.sc, h, 0.05, 8, 0.01, function (v, hh) { scs[0] = v; hE[0] = hh; }, hT));
+          if (hT && !p.scMan && h > 0) { var rg = GSCUT.range(g.m, 0, c.vmax, c.vmaxF).sc; Q.unshift(solver(fE, p.sc, h, rg[0], rg[1], 0.01, function (v, hh) { scs[0] = v; hE[0] = hh; }, hT)); }
           else hE[0] = h;
         });
         Q.push(function () {                                     /* DSF başı: en kalın tur katmanı → dalma */
@@ -1247,8 +1316,8 @@ var GSCUT = (function () {
       } else {
         Q.push(function () {
           var R = Rc(), p = R.passes[i], sP = R.passes[i - 1].sc, f = function (s) { return GSCUT.chipPass(geo, R, i, s, sP, 'end'); }, h = f(p.sc);
-          var tg = Math.min(GSCUT.LRULE.h[p.j] || 9, hT || 9);   /* Liebherr kuralı: finişte sabit talaş */
-          if (!p.scMan && h > 0 && Math.abs(h - tg) / tg > 0.03) Q.unshift(solver(f, p.sc, h, 0.05, 8, 0.01, function (v, hh) { scs[i] = v; hE[i] = hh; }, tg));
+          var tg = passT(i, p), rg = GSCUT.range(g.m, i, c.vmax, c.vmaxF).sc;   /* kullanıcı hedefi, yoksa Liebherr kuralı */
+          if (!p.scMan && h > 0 && Math.abs(h - tg) / tg > 0.03) Q.unshift(solver(f, p.sc, h, rg[0], rg[1], 0.01, function (v, hh) { scs[i] = v; hE[i] = hh; }, tg));
           else hE[i] = h;
         });
       }
@@ -1296,7 +1365,7 @@ var GSCUT = (function () {
       row('Cutting Speed m/min', function (p) { return d(p.capped ? p.vcA : p.vc, 3) + mk(p, p.man); }) +
       row('No. Stroke DS/min', function (p) { return d(p.n, 1); }) +
       row('Rotary feed mm/min', function (p) { return d(p.sc * p.n, 2); }) +
-      row('Rotary feed mm/DH', function (p) { return d(p.sc, 4) + mk(p, p.scMan, p.scT ? (ok2(S.cut.hT) && (p.j === 0 || S.cut.hT < (GSCUT.LRULE.h[p.j] || 9)) ? '◎' : 'L') : ''); }) +
+      row('Rotary feed mm/DH', function (p) { return d(p.sc, 4) + mk(p, p.scMan, p.scT ? (userT(P.indexOf(p)) ? '◎' : 'L') : ''); }) +
       row('gener.dir. of cutter++)', function () { return 'CCW'; }) +
       row('Rotary angle degrees', function () { return '360'; }) +
       row('I-Radial feed mm/min**)', function (p) { return p.mode === 'DSF' ? d(p.sr * p.n, 4) : ''; }) +
@@ -1307,7 +1376,7 @@ var GSCUT = (function () {
     var rem = [];
     rem.push(S.cut.ret === 'acc' ? 'Accelerated return stroke in 1st/2nd cut.' : 'Kein beschleunigter Rückhub.');
     rem.push('DSF: ' + (R.hard ? 'sert / yüksek hız (0,001 mm/DH)' : 'normal (0,004→0,002 mm/DH)') + ' · ' + GSCUT.LRULE.spt + ' DH/diş.');
-    if (P.length > 1) rem.push('Finiş: Liebherr kuralı talaş ' + P.slice(1).map(function (p) { return d(GSCUT.LRULE.h[p.j], 3); }).join(' / ') + ' mm' + (ok2(S.cut.hT) ? ', hedef ' + d(S.cut.hT, 2) + ' mm' : '') + (CH.busy ? ' (hesaplanıyor…)' : '') + '.');
+    if (P.length > 1) rem.push('Finiş: Liebherr kuralı talaş ' + P.slice(1).map(function (p) { return d(GSCUT.LRULE.h[p.j], 3); }).join(' / ') + ' mm' + (P.some(function (p, i) { return userT(i); }) ? ', hedef ' + P.map(function (p, i) { return userT(i) ? d(S.cut['h' + (i + 1)], 3) : '—'; }).join(' / ') + ' mm' : '') + (CH.busy ? ' (hesaplanıyor…)' : '') + '.');
     var remH = '<section><h4>REMARKS</h4>' + rem.map(esc).join('<br>') + '</section>';
     var times = '<section><h4>TIMES</h4>' + kv([['Cutting time', d(R.total, 2) + ' min'], ['Idle time', '0.00 min'], ['Loading-/clamping time', '0.00 min']]) +
       '<table><tr class="bd"><td class="k">Total time p. clamping</td><td>' + d(R.total, 2) + ' min</td></tr><tr class="bd"><td class="k">Total time per part</td><td>' + d(R.total, 2) + ' min</td></tr></table></section>';
@@ -1326,13 +1395,13 @@ var GSCUT = (function () {
     $('cut-tiles').innerHTML = '<div class="tile"><small>Kesme hızı, m/dk</small><b>' + P.map(function (p) { return cf(p.vcA, 0) + (p.man ? '*' : ''); }).join('/') + '</b></div>' +
       '<div class="tile"><small>Çift strok / dk</small><b>' + P.map(function (p) { return cf(p.n, 0); }).join('/') + '</b></div>' +
       '<div class="tile"><small>Dönme ilerl., mm/ÇS</small><b>' + P.map(function (p) { return cf(p.sc, p.sc < 0.5 ? 2 : 1); }).join('/') + '</b></div>' +
-      '<div class="tile"><small>' + (ok2(S.cut.hT) ? 'Talaş, mm · hedef ' + cf(S.cut.hT, 2) : 'Talaş kalınlığı, mm') + '</small><b>' + P.map(function (p, i) { return hOf(i); }).join('/') + '</b></div>' +
+      '<div class="tile"><small>Talaş kalınlığı, mm</small><b>' + P.map(function (p, i) { return hOf(i); }).join('/') + '</b></div>' +
       '<div class="tile"><small>Süre / parça</small><b>' + cf(R.total, 1) + '<i>dk</i></b></div>';
     var RN = { rigid: 'rijit', mid: 'orta', weak: 'zayıf' };
     $('cut-rig').innerHTML = R.sug ? 'Bağlama önerisi: <b>' + RN[R.sug.k] + '</b> — (uzaklık + F) / da2 = ' + cf(R.sug.s, 1) + ', karşı destek ' + (R.sug.t ? 'var' : 'yok') + '.' + (S.cut.rig !== 'auto' && S.cut.rig !== R.sug.k ? ' Seçilen: <b>' + RN[S.cut.rig] + '</b>.' : '') : '';
     var rows = [['Derinlik (toplam), mm', function (p) { return cf(p.total, 2); }],
       ['Çift strok / diş', function (p) { return cf(Math.PI * S.m / p.sc, 1); }],
-      ['Talaş kalınlığı, mm (DSF: en kalın tur/son)', function (p, i) { if (i) return hOf(i) + (p.scT ? (ok2(S.cut.hT) && S.cut.hT < (GSCUT.LRULE.h[p.j] || 9) ? ' ◎' : ' L') : ''); var a = CH.hS && CH.hS[0], b = CH.hE && CH.hE[0]; return (isFinite(a) && a > 0 ? cf(a, 2) : CH.busy ? '…' : '—') + '<br>' + (isFinite(b) && b > 0 ? cf(b, 2) : CH.busy ? '…' : '—'); }],
+      ['Talaş kalınlığı, mm (DSF: en kalın tur/son)', function (p, i) { if (i) return hOf(i) + (p.scT ? (userT(i) ? ' ◎' : ' L') : ''); var a = CH.hS && CH.hS[0], b = CH.hE && CH.hE[0]; return (isFinite(a) && a > 0 ? cf(a, 2) : CH.busy ? '…' : '—') + '<br>' + (isFinite(b) && b > 0 ? cf(b, 2) : CH.busy ? '…' : '—'); }],
       ['Liebherr kuralı talaşı, mm', function (p, i) { return i ? cf(GSCUT.LRULE.h[p.j], 3) : '8 ÇS/diş'; }],
       ['Dalma / iş turu, mm (DSF: en kalın/son)', function (p, i) { return i === 0 ? cf(p.dRevS, 2) + '<br>' + cf(p.dRevE, 2) : cf(p.dRevS, 2); }],
       ['Dalma süresi, dk', function (p) { return cf(p.tIn, 2); }], ['Bir tur süresi, dk', function (p) { return cf(p.tRev, 2); }], ['Paso süresi, dk', function (p) { return cf(p.t, 2); }]];
@@ -1344,16 +1413,16 @@ var GSCUT = (function () {
       '<tr><td><b>Kaba / tek paso</b></td><td><b>' + cf(R.vRough, 0) + ' m/dk</b></td></tr>' + (two ? '<tr><td>Finiş pasoları × ' + cf(R.finK, 2) + (ok2(S.cut.finK) ? '' : ' (otomatik)') + (R.vCapF && R.vRough * R.finK > R.vCapF ? ', finiş sınırıyla' : '') + '</td><td>' + cf(Math.min(R.vRough * R.finK, R.vCapF || 1e9), 0) + ' m/dk</td></tr>' : '') + (S.cut.ret === 'acc' ? '<tr><td>Hızlandırılmış geri dönüş ⚡ (strok sayısı)</td><td>× 1,38 / 1,24 / 1</td></tr>' : '') + '</tbody>';
     var W2 = R.warn.slice();
     if (!CH.busy && CH.none) W2.push('Talaş kalınlığı hesaplanamadı: önce Tasarım sekmesinde geçerli bir çakı çözümü gerekir.');
-    if (!CH.busy && ok2(S.cut.hT)) P.forEach(function (p, i) {
-      var h = CH.hs[i];
+    if (!CH.busy) P.forEach(function (p, i) {
+      var h = CH.hE[i], t = passT(i, p);
       if (p.scT && i === 0 && p.sc > p.scD * 1.5) W2.push('1. pasoda hedef için dönme ilerleme föy değerinin ' + cf(p.sc / p.scD, 1) + ' katı: tezgâh ve bağlama yükünü kontrol edin.');
-      if (p.scMan && isFinite(h) && h > S.cut.hT * 1.05) W2.push((i + 1) + '. pasoda elle girilen dönme ilerleme hedef talaş kalınlığını aşıyor (' + cf(h, 2) + ' mm).');
+      if (t && userT(i) && !p.scMan && isFinite(h) && Math.abs(h - t) / t > 0.08) W2.push((i + 1) + '. pasoda ' + cf(t, 3) + ' mm hedefe dönme ilerleme aralığı içinde ulaşılamadı (' + cf(h, 2) + ' mm).');
     });
-    var p0 = P[0], hS0 = CH.hS && CH.hS[0], hE0 = CH.hE && CH.hE[0];
-    if (!CH.busy && p0 && isFinite(hS0) && hS0 > 0 && (!ok2(S.cut.hT) || p0.srMan) && hS0 > Math.max(1.5 * (hE0 || 0), ok2(S.cut.hT) ? S.cut.hT * 1.05 : 0))
-      W2.push('DSF başında iş bir turda ' + cf(p0.dRevS, 2) + ' mm dalıyor: çakı bir tur sonra kesilmemiş katmana gelip bunu bir seferde kaldırıyor (talaş ' + cf(hS0, 2) + ' mm, paso sonunda ' + cf(hE0, 2) + ' mm). ' + (ok2(S.cut.hT) ? 'Elle girilen dalma değiştirilmedi.' : 'Hedef talaş girersen başlangıç dalması buna göre düşürülür.'));
-    if (!CH.busy && ok2(S.cut.hT) && p0 && p0.srT && isFinite(hS0) && hS0 > S.cut.hT * 1.05) W2.push('DSF başı dalma bitiş değerine (' + cf(p0.srF, 4) + ' mm/ÇS) inse bile ilk tur talaşı hedefi aşıyor (' + cf(hS0, 2) + ' mm): bitiş dalmasını elle düşürün.');
-    if (ok2(S.cut.hT) && P.some(function (p) { return p.scT || p.srT; })) W2.push('◎ Değer hedef talaş kalınlığından hesaplandı (yeni çakı, 2B alın kesiti modeli; DSF\'de hem paso sonu hem ilk tur katmanı).');
+    var p0 = P[0], hS0 = CH.hS && CH.hS[0], hE0 = CH.hE && CH.hE[0], t0 = userT(0) ? S.cut.h1 : null;
+    if (!CH.busy && p0 && isFinite(hS0) && hS0 > 0 && (!t0 || p0.srMan) && hS0 > Math.max(1.5 * (hE0 || 0), t0 ? t0 * 1.05 : 0))
+      W2.push('DSF başında iş bir turda ' + cf(p0.dRevS, 2) + ' mm dalıyor: çakı bir tur sonra kesilmemiş katmana gelip bunu bir seferde kaldırıyor (talaş ' + cf(hS0, 2) + ' mm, paso sonunda ' + cf(hE0, 2) + ' mm). ' + (t0 ? 'Elle girilen dalma değiştirilmedi.' : '1. paso talaş hedefi verirsen başlangıç dalması buna göre düşürülür.'));
+    if (!CH.busy && t0 && p0 && p0.srT && isFinite(hS0) && hS0 > t0 * 1.05) W2.push('DSF başı dalma bitiş değerine (' + cf(p0.srF, 4) + ' mm/ÇS) inse bile ilk tur talaşı hedefi aşıyor (' + cf(hS0, 2) + ' mm): radyal dalmayı elle düşürün.');
+    if (!adjDrag) $('cut-adj').innerHTML = adjHTML(R, CH);
     $('cut-warn').innerHTML = W2.map(function (w) { return '<div class="cw">' + esc(w) + '</div>'; }).join('');
   }
   function ok2(v) { return typeof v === 'number' && isFinite(v) && v > 0; }

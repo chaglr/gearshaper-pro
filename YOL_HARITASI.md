@@ -94,3 +94,6 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 ## v8.4 — Kaba / finiş hız sınırları ayrı
 - Kaba 20 m/dk (yanık talaş), finiş föylerdeki gibi ×1,25 → 25 m/dk (ayrı alan). Finiş talaşı ince → ısı yükü (h·v) kabadan düşük.
 - Strok fazlası >15 mm ise uyarı (föy B: 298,62 mm strok, F 63 → n 21,3; muhtemelen föy hatası).
+
+## v8.5 — Paso ayarları (sürgüler)
+- Her paso: talaş hedefi, kesme hızı, dönme ilerleme, radyal dalma sürgüleri (aralıklar GSCUT.range). Talaş hedefi ↔ dönme ilerleme birbirini dışlar; ↺ öneriye döner. Tek hedef (hT) paso başına h1/h2/h3 oldu.
