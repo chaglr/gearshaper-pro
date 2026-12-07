@@ -757,26 +757,40 @@ var GS = (function () {
 
   function x0From(p, z0, da0, ha0) { return (da0 - p.m * z0) / (2 * p.m) - ha0; }
 
-  /* z0 başına: (da0, ha0*) ızgarasında en uzun bileme ömürlü uygun çözümü ara. */
+  /* Yeni çakıda kesilen kök farkı (rootD) ha0*'a göre: ha0* artınca x0 azalır, çakı dişi incelir, αw ve aw büyür → df2 büyür (tek yönlü). */
+  function rootAt(p, wp, z0, da, h) { var e = evaluate(p, wp, z0, da, x0From(p, z0, da, h)); return e.lock ? NaN : e.rootD; }
+  /* v8.7: hedef diş dibi farkı = 0. Her da0 için ha0* kökü tam df2 hedefine getirecek şekilde çözülür (ikiye bölme). */
+  function haForRoot(p, wp, z0, da) {
+    var lo = 0.6, hi = 1.8, flo = rootAt(p, wp, z0, da, lo), fhi = rootAt(p, wp, z0, da, hi);
+    if (!isFinite(flo) || !isFinite(fhi)) {             /* kilitlenen uç: geçerli bölgeyi daralt */
+      for (var k = 0; k < 24 && !isFinite(fhi); k++) { hi -= 0.05; fhi = rootAt(p, wp, z0, da, hi); }
+      for (var k2 = 0; k2 < 24 && !isFinite(flo); k2++) { lo += 0.05; flo = rootAt(p, wp, z0, da, lo); }
+      if (!isFinite(flo) || !isFinite(fhi) || lo >= hi) return NaN;
+    }
+    if (flo > 0 || fhi < 0) return NaN;
+    for (var i = 0; i < 40; i++) { var mid = (lo + hi) / 2, fm = rootAt(p, wp, z0, da, mid); if (!isFinite(fm)) return NaN; if (fm < 0) lo = mid; else hi = mid; if (hi - lo < 1e-7) break; }
+    return (lo + hi) / 2;
+  }
+  /* z0 başına: da0 taranır, ha0* kök farkı 0 olacak şekilde çözülür; en uzun bileme ömürlü uygun çözüm seçilir. */
   function solveForZ0(p, wp, z0, fine) {
-    var m = p.m, d0 = m * z0, stepD = fine ? Math.max(0.04, m * 0.009) : Math.max(0.12, m * 0.03), stepH = fine ? 0.01 : 0.03;
+    var m = p.m, d0 = m * z0, stepD = fine ? Math.max(0.04, m * 0.009) : Math.max(0.12, m * 0.03);
     var best = null, bestInfeas = null;
-    for (var h = 1.15; h <= 1.5001; h += stepH) {
-      for (var da = d0 + 1.4; da <= d0 + 4.5 * m; da += stepD) {
-        var x0 = x0From(p, z0, da, h), e = evaluate(p, wp, z0, da, x0);
-        if (e.ok) {
-          // bileme ömrü: da0'ı azalt (ha0* sabit) — geçerli kaldığı en küçük çap
-          var dmin = da;
-          for (var d = da - stepD; d >= d0 + 1.0; d -= stepD) {
-            var ew = evaluate(p, wp, z0, d, x0From(p, z0, d, h));
-            if (!ew.ok) break; dmin = d;
-          }
-          var life = (da - dmin);
-          if (!best || life > best.life + 1e-9 || (Math.abs(life - best.life) < 1e-9 && e.score > best.e.score))
-            best = { h: h, da0max: da, da0min: dmin, life: life, e: e };
-        } else if (!bestInfeas || e.score > bestInfeas.e.score) {
-          bestInfeas = { h: h, da0max: da, da0min: da, life: 0, e: e };
+    for (var da = d0 + 1.4; da <= d0 + 4.5 * m; da += stepD) {
+      var h = haForRoot(p, wp, z0, da);
+      if (!isFinite(h)) continue;
+      var x0 = x0From(p, z0, da, h), e = evaluate(p, wp, z0, da, x0);
+      if (e.ok) {
+        // bileme ömrü: da0'ı azalt (ha0* sabit) — geçerli kaldığı en küçük çap
+        var dmin = da;
+        for (var d = da - stepD; d >= d0 + 1.0; d -= stepD) {
+          var ew = evaluate(p, wp, z0, d, x0From(p, z0, d, h));
+          if (!ew.ok) break; dmin = d;
         }
+        var life = (da - dmin);
+        if (!best || life > best.life + 1e-9 || (Math.abs(life - best.life) < 1e-9 && e.score > best.e.score))
+          best = { h: h, da0max: da, da0min: dmin, life: life, e: e };
+      } else if (!bestInfeas || e.score > bestInfeas.e.score) {
+        bestInfeas = { h: h, da0max: da, da0min: da, life: 0, e: e };
       }
     }
     return { feasible: !!best, best: best || bestInfeas };
@@ -1110,7 +1124,7 @@ var GSCUT = (function () {
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '8.6';
+  var APP_VERSION = '8.7';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -1663,7 +1677,7 @@ var GSCUT = (function () {
   }
   function solve() {
     var t0 = Date.now(), wp = GS.prep(S), r = GS.solveForZ0(S, wp, S.z0, true), b = r.best;
-    S.da0max = +b.da0max.toFixed(2); S.da0min = +b.da0min.toFixed(2); S.x0 = +b.e.x0.toFixed(4);
+    S.da0max = +b.da0max.toFixed(2); S.da0min = +b.da0min.toFixed(2); S.x0 = +GS.x0From(S, S.z0, S.da0max, b.h).toFixed(4);   /* yuvarlanmış çapla kök farkı ≈ 0 kalsın */
     save(); render();
     var fails = b.e.gates.filter(function (g) { return g.m < -1e-6; }).map(function (g) { return g.ad + ' ' + sg(g.m, 2); });
     toast(r.feasible ? 'Uygun çözüm: da0 ' + S.da0max + ' → ' + S.da0min + ' (Δb ' + f(D.deltaB, 1) + ' mm)' : 'Uygun çözüm yok. En iyi uzlaşma: ' + fails.join(', '));

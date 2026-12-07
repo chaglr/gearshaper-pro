@@ -100,3 +100,6 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 
 ## v8.6 — Takımlar formu tasarımdan dolar
 - Takımlar sekmesi açılınca "Atölye çakısı ekle" formunun boş alanları Tasarımdaki çakıyla (z0, x0, da0, αk, H, dB) dolar; "Tasarımdan al" hepsinin üzerine yazar; aynı çakı listede varsa not.
+
+## v8.7 — Hedef kök farkı 0
+- Çözücü ha0* ızgarası yerine her da0 için ha0*'ı (0,6–1,8) yeni çakıda rootD = 0 olacak şekilde ikiye bölmeyle çözer. Bilendikçe kök derinleşir (+0,4–0,9 mm örneklerde); sınır eşik rootHi (·m).
