@@ -90,3 +90,7 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 
 ## v8.3 — Hız sınırı tüm pasolar
 - Atölye: 20 m/dk üstünde yüzey ısınması / yanık talaş. Sınır tüm pasolara uygulanır (20/20/20); elle girilen hız sınırı aşarsa uyarı.
+
+## v8.4 — Kaba / finiş hız sınırları ayrı
+- Kaba 20 m/dk (yanık talaş), finiş föylerdeki gibi ×1,25 → 25 m/dk (ayrı alan). Finiş talaşı ince → ısı yükü (h·v) kabadan düşük.
+- Strok fazlası >15 mm ise uyarı (föy B: 298,62 mm strok, F 63 → n 21,3; muhtemelen föy hatası).
