@@ -53,6 +53,7 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 - [x] v7.4 Telefon yatay / iPad / bilgisayar yerleşimi; fare tekerleği ve klavye kısayolları.
 - [x] v7.5 Kesme verisi sekmesi: malzeme (37 çelik/döküm, paslanmaz dahil), çakı çeliği ve kaplama, bağlama rijitliği ile kesme hızı, çift strok sayısı, dönme ilerleme, radyal dalma ve süre önerisi. Değerler reçeteyle kaydedilir, imalat kartına eklenir.
 - [x] v7.6 Kesme verisi Liebherr föyleriyle yeniden kalibre edildi: 3 paso (DSF + 2 RwR), n = 1000·vc/(π·H), hızlandırılmış geri dönüş seçeneği, MLC kaplama.
+- [x] v7.7 Azdırma kesme verisi programı Kesme verisi sekmesine eklendi (Vargel | Azdırma); tamamen çevrimdışı (Google Fonts kaldırıldı), GearShaper önbelleği artık azdırma önbelleğini silmiyor.
 - [ ] Gerçek iPhone'da doğrulanacaklar: iki parmakla yakınlaştırma, cam bulanıklığı, uzun basma engeli, yatay mod.
 
 ## 4. Bilinen sınırlamalar
