@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azdırma Kesme Verisi</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1240e0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Azdırma"><link rel="apple-touch-icon" href="icon-180.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact shop-floor app; one job at a time
+   IDEA: a machine control panel: input cards left, live readout right, a job binder on the side
+   PICTURE: large cutting-speed readout with rpm / feed / time gauges, hob strip for shift zone
+   COLOUR and TYPE: cobalt #1240e0 on white, ink black, pale cobalt zones; night navy; Space Grotesk + Inter
+   LAYOUT: top bar (job, save, binder), 2 columns ≥ 980px, stacked below; floating Hesapla bar when edited */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#080b16);--card:light-dark(#fff,#10152a);--ink:light-dark(#0d0f14,#e8ebf5);--mut:light-dark(#5d6476,#99a2bc);--zone:light-dark(#eef2ff,#161d38);--rule:light-dark(#e1e5f0,#232b4a);--co:#1240e0;--co2:light-dark(#1240e0,#88a2ff);--ok:light-dark(#0b7a3b,#63d394);--bad:light-dark(#b3261e,#ff8f85);--sh:light-dark(0 1px 2px #0d0f1410,0 8px 24px -12px #0d0f1440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--co2)}
+button.pri{background:var(--co);border-color:var(--co);color:#fff;font-weight:600}
+button.ghost{border-color:transparent;background:transparent}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--co);color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(3vw,14px);flex-wrap:wrap}
+.top h1{margin:0;font-size:20px;font-weight:700;line-height:1.1;flex:1 1 auto}
+.top h1 small{display:block;font:500 13px Inter,sans-serif;opacity:.85;margin-top:2px}
+.top button{background:#ffffff1f;border-color:#ffffff40;color:#fff}
+.top button.pri{background:#fff;color:var(--co);border-color:#fff}
+.wrap{max-width:1360px;margin:0 auto;padding:20px max(3vw,14px) 110px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--sh);margin-bottom:16px;overflow:hidden}
+.card>h2{margin:0;font-size:16px;font-weight:600;padding:14px 18px 6px;display:flex;align-items:center;gap:10px}
+.card>h2 .ic{width:26px;height:26px;border-radius:8px;background:var(--zone);color:var(--co2);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.card>h2 small{margin-left:auto;font:400 13px Inter,sans-serif;color:var(--mut)}
+.fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 14px;padding:10px 18px 18px}
+.fd{display:flex;flex-direction:column;gap:5px}
+.fd label{font-size:13px;color:var(--mut);font-weight:500;line-height:1.25}
+.fd.w2{grid-column:span 2}@media(max-width:460px){.fd.w2{grid-column:auto}}
+.fd input,.fd select{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.fd input[type=number]{text-align:right}
+.fd .u{position:relative}.fd .u input{padding-right:3.4em}.fd .u span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mut);pointer-events:none}
+.seg{display:flex;background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:38px;border:0;border-radius:8px;background:transparent;font-size:14px;padding:0 8px}
+.seg button.on{background:var(--co);color:#fff;font-weight:600}
+.namecard{padding:16px 18px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+@media(max-width:560px){.namecard{grid-template-columns:minmax(0,1fr)}}
+.res{position:sticky;top:76px}
+@media(max-width:980px){.res{position:static}}
+.hero{padding:18px;background:var(--card)}
+.hero .lab{font-size:13px;color:var(--mut);font-weight:500}
+.vcs{display:flex;flex-wrap:wrap;gap:4px 28px}
+.big{font:700 clamp(44px,7vw,64px)/1 "Space Grotesk",sans-serif;color:var(--co2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:.36em;color:var(--mut);font-weight:500;margin-left:4px}
+.kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}
+@media(max-width:1180px){.kp{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kp div{background:var(--zone);border-radius:12px;padding:10px 12px}
+.kp b{display:block;font:600 22px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp span{font-size:12.5px;color:var(--mut)}
+.stale .hero,.stale .rt{opacity:.45;transition:opacity .2s}
+.stbadge{display:none;margin:0 18px 12px;padding:8px 12px;border-radius:10px;background:var(--zone);font-size:14px;color:var(--co2);font-weight:500}
+.stale .stbadge{display:block}
+.fig{position:relative;height:96px;margin-top:14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 12px;border-top:1px solid var(--rule);text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;white-space:normal}
+th{font-weight:500;color:var(--mut);font-size:13px}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mut);margin:0;padding:10px 18px 14px}
+.tip{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--zone);font-size:14px}
+.warn{margin-top:10px;padding:10px 12px;border-radius:10px;border-left:4px solid var(--bad);background:var(--zone);font-size:14px}
+details.card summary{cursor:pointer;padding:14px 18px;font-weight:600;min-height:44px;list-style-position:inside}
+details.card ol{margin:0;padding:0 18px 16px 38px;font-size:14.5px}details.card li{margin-bottom:8px}
+code{background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere;font-size:13.5px}
+.calcbar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:30;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:999px;box-shadow:0 10px 30px #0006;transition:transform .25s ease;max-width:calc(100vw - 24px)}
+.calcbar.show{transform:translate(-50%,0)}
+.calcbar span{font-size:14px}
+.calcbar button{border-radius:999px;min-height:46px;padding:0 24px;font-size:16px}
+@media(prefers-reduced-motion:reduce){.calcbar{transition:none}}
+.dr{position:fixed;inset:0;z-index:40;display:none}
+.dr.open{display:block}
+.dr .bk{position:absolute;inset:0;background:#0008}
+.dr .pn{position:absolute;right:0;top:0;bottom:0;width:min(440px,100vw);background:var(--card);display:flex;flex-direction:column;box-shadow:-10px 0 30px #0004}
+.dr header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--rule)}
+.dr header h2{margin:0;font-size:19px;flex:1}
+.dr .body{overflow:auto;padding:12px 16px 24px;flex:1}
+.dr h3{font-size:13px;color:var(--mut);font-weight:600;margin:18px 0 8px;font-family:Inter,sans-serif}
+.job{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.job.cur{border-color:var(--co2);background:var(--zone)}
+.job b{font-weight:600;overflow-wrap:anywhere}
+.job span{font-size:13px;color:var(--mut);grid-column:1}
+.job .acts{grid-row:1/span 2;grid-column:2;display:flex;gap:6px}
+.empty{font-size:14px;color:var(--mut);padding:8px 2px}
+.status{font-size:13px;color:var(--mut)}
+.srch{width:100%;font:16px Inter;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;display:none}
+@media(max-width:600px){.top{flex-wrap:nowrap;gap:8px}.top h1{font-size:16px}.top .status{display:none}.top button{padding:0 12px}}
+#res{scroll-margin-top:80px}.calcbar span{white-space:nowrap}
+.lb{display:flex;align-items:center;gap:6px;min-height:28px}.lb label{flex:1}
+.hq{min-height:26px;height:26px;width:26px;padding:0;border-radius:50%;font-size:13px;font-weight:600;color:var(--co2);background:var(--zone);border:1px solid transparent;flex:none;position:relative}
+.hq::after{content:"";position:absolute;inset:-9px}
+.hq.on{background:var(--co);color:#fff}
+.help{margin:2px 0 0;padding:9px 11px;border-radius:10px;background:var(--zone);font-size:13.5px;line-height:1.45;color:var(--ink)}
+.mtabs{display:flex;gap:6px;padding:8px 18px 0}
+.mtabs button{min-height:40px;border-radius:10px 10px 0 0;border-bottom:0;font-weight:600}
+.mtabs button.on{background:var(--co);border-color:var(--co);color:#fff}
+.mscr{margin:0 18px;border:1px solid var(--rule);border-radius:0 12px 12px 12px;overflow:hidden}
+.mr{display:grid;grid-template-columns:minmax(0,1fr) auto 7.5em;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--rule)}
+.mr:first-child{border-top:0}
+.mr .ml{font-size:15px;line-height:1.25}.mr .ml i{display:block;font-style:normal;font-size:12px;color:var(--mut)}
+.mr .mu{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.mr .mv{background:var(--zone);border-radius:8px;padding:7px 10px;text-align:right;font:600 16px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mr.sel{grid-template-columns:minmax(0,1fr) auto}.mr.sel .mu{display:none}.mr.sel .mv{text-align:left;font:500 14px Inter,sans-serif;white-space:normal;max-width:11em}
+.mh{padding:7px 12px;background:var(--zone);font-weight:600;font-size:14px;border-top:1px solid var(--rule)}
+.mh2{margin:14px 18px 6px;font-weight:600;font-size:14px}
+#maxis{border-radius:12px}
+.mfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px 16px}
+@media(max-width:460px){.mr{grid-template-columns:minmax(0,1fr) 6.6em}.mr .mu{display:none}.mr .mv::after{content:attr(data-u);font:400 11px Inter,sans-serif;color:var(--mut);margin-left:4px}}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 18px 18px}
+@media(max-width:700px){.modes{grid-template-columns:1fr}}
+.modes button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;white-space:normal;padding:12px 14px;border-radius:14px;min-height:64px}
+.modes button b{font-size:16px}.modes button span{font-size:13px;color:var(--mut);line-height:1.35}
+.modes button.on{background:var(--co);border-color:var(--co);color:#fff}.modes button.on span{color:#ffffffd0}
+.ed{display:flex;flex-direction:column;gap:6px}
+.bigin{display:flex;align-items:baseline;gap:6px}
+.bigin input{width:3.6em;font:700 clamp(40px,7vw,56px)/1 "Space Grotesk",sans-serif;color:var(--co2);background:transparent;border:0;border-bottom:2px dashed var(--rule);padding:0;font-variant-numeric:tabular-nums}
+.bigin input:focus{border-bottom-color:var(--co2);outline:none}
+.bigin small,.fain small{color:var(--mut);font-size:14px}
+.fain{display:flex;align-items:baseline;gap:6px}
+.fain input{width:4.2em;font:600 20px "Space Grotesk",sans-serif;background:var(--zone);border:1px solid var(--rule);border-radius:8px;padding:4px 8px;color:var(--ink);text-align:right}
+.man input{color:#b85c00}.bigin.man input{border-bottom-color:#b85c00}
+.rec{font-size:12.5px;color:var(--mut)}
+#ovReset{margin-top:6px;align-self:flex-start}
+td.wv{white-space:normal;text-align:right;max-width:20em}
+.lim{display:inline-block;white-space:normal;max-width:14em;text-align:right;font-size:13px;line-height:1.3}
+</style></head><body>
+<header class="top">
+ <h1>Azdırma kesme verisi<small id="curName">Yeni iş</small></h1>
+ <span class="status" id="saveState" style="color:#fff;opacity:.85"></span>
+ <button type="button" id="btnJobs">İşlerim <span id="jobCount"></span></button>
+ <button type="button" class="pri" id="btnSave">Kaydet</button>
+</header>
+<div class="wrap">
+<div class="grid">
+<div id="form">
+ <section class="card"><div class="namecard">
+  <div class="fd"><div class="lb"><label for="i_name">İş adı</label></div><input id="i_name" type="text" placeholder="örn. mn14/z24/20 ales sağ"></div>
+  <div class="fd"><div class="lb"><label for="i_drw">Resim no.</label></div><input id="i_drw" type="text"></div>
+ </div></section>
+ <section class="card modecard"><h2>Hesap yöntemi</h2>
+  <div class="modes" id="modes" role="radiogroup" aria-label="Hesap yöntemi">
+   <button type="button" role="radio" data-mode="expert"><b>Uzman + tezgâh</b><span>Vergnano (Liebherr uzmanları) ile tezgâhın teknoloji önerisinin ortalaması</span></button>
+   <button type="button" role="radio" data-mode="shop"><b>Atölye (optimize)</b><span>Tezgâhta çalışan işler esas alınır; talaş kalınlığı güvenli aralığa getirilir</span></button>
+   <button type="button" role="radio" data-mode="blend"><b>Harman (bilimsel)</b><span>Uzman, atölye ve bilimsel makalelere dayanan modelin ortalaması</span></button>
+  </div>
+ </section>
+ <section class="card"><h2><span class="ic">1</span>Dişli</h2><div class="fs" id="s_gear"></div></section>
+ <section class="card"><h2><span class="ic">2</span>Malzeme</h2><div class="fs" id="s_mat"></div></section>
+ <section class="card"><h2><span class="ic">3</span>Çakı</h2><div class="fs" id="s_hob"></div></section>
+ <section class="card"><h2><span class="ic">4</span>Kesim</h2><div class="fs" id="s_cut"></div></section>
+ <section class="card"><h2><span class="ic">5</span>Çakı ömrü</h2><div class="fs" id="s_life"></div></section>
+ <section class="card" id="tpcard"><h2><span class="ic">6</span>Tezgâhın teknoloji önerisi <small>isteğe bağlı</small></h2>
+  <p class="note" style="padding:4px 18px 0">Liebherr'de "Technology proposal" ile bu iş için çıkan 1. kesim değerlerini yazarsanız harman onunla yapılır. Boşsa tezgâh önerisi tahmin edilir.</p>
+  <div class="fs" id="s_tp"></div>
+ </section>
+ <section class="card" id="usedcard"><h2><span class="ic">7</span>Tezgâhta kullanılan değerler <small>isteğe bağlı</small></h2>
+  <p class="note" style="padding:4px 18px 0">İş tezgâhta iyi sonuç verdiyse kullandığınız değerleri yazıp atölye referansı olarak kaydedin. Program sonraki işlerde en benzer referansı esas alır.</p>
+  <div class="fs" id="s_used"></div>
+  <div class="mfoot" style="padding-top:0"><button type="button" class="pri sm" id="btnRef">Atölye referansı olarak kaydet</button></div>
+ </section>
+</div>
+<aside class="res" id="res">
+ <section class="card">
+  <div class="hero">
+   <div class="lab" id="modeLine"></div>
+   <div class="lab" id="refLine">Referans</div>
+   <div class="vcs" id="rVc"></div>
+   <div class="kp" id="kp"></div>
+   <p class="tip" id="otherLine"></p>
+   <div id="warn"></div>
+  </div>
+  <div class="stbadge">Değişiklikler henüz hesaplanmadı. Alttaki Hesapla düğmesine basın.</div>
+ </section>
+ <section class="card rt" id="mcard"><h2>Tezgâh ekranı <small>Liebherr · Kesim</small></h2>
+  <div class="mtabs" id="mtabs" role="tablist"></div>
+  <div id="mscr" class="mscr"></div>
+  <div class="mh2">Eksen ekranı · Feed <span class="status">(Siemens · Axis display)</span></div>
+  <div id="maxis" class="mscr"></div>
+  <div class="mfoot"><button type="button" class="sm" id="mcopy">Değerleri kopyala</button></div>
+ </section>
+ <section class="card rt"><h2>Nasıl hesaplandı</h2><div class="scroll"><table id="why"></table></div>
+  <p class="note" id="whyNote"></p></section>
+</aside>
+</div>
+</div>
+<div class="calcbar" id="calcbar" role="status"><span>Değişiklik var</span><button type="button" class="pri" id="btnCalc">Hesapla</button></div>
+<div class="dr" id="drawer" aria-hidden="true"><div class="bk" id="drBk"></div><div class="pn" role="dialog" aria-label="İşlerim">
+ <header><h2>İşlerim</h2><button type="button" class="sm" id="btnNew">+ Yeni iş</button><button type="button" class="ghost sm" id="drClose" aria-label="Kapat">✕</button></header>
+ <div class="body">
+  <input class="srch" id="srch" type="search" placeholder="Ara…" aria-label="Ara">
+  <p class="status" id="storeNote" style="margin:8px 2px 0"></p>
+  <div style="display:flex;gap:8px;margin:8px 0 0"><button type="button" class="ghost sm" id="btnExport">Dışa aktar (yedek)</button><button type="button" class="ghost sm" id="btnImport">İçe aktar</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+  <h3>Atölye referansları</h3><div id="refList"></div>
+  <h3>Kayıtlı işler</h3><div id="jobList"></div>
+  <h3 id="trashH">Çöp kutusu</h3><div id="trashList"></div>
+ </div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+// Vergnano "creatore singolo" style hobbing calculation (reverse-engineered from sample sheets)
+function calc(p) {
+  const rad = d => d * Math.PI / 180;
+  const A = rad(p.alpha), B = Math.abs(p.beta || 0), G = rad(p.leadDeg); // Hoffmeister 1970 Gl.(25): β derece, doğrusal
+  const m = p.m, z = p.z, z0 = p.threads, ng = p.gashes, D0 = p.hobOD;
+  const parts = p.clamp || 1;
+  const bTot = p.b * parts;
+  const r = {};
+  // pitch diameter of hob (from lead angle)
+  r.d0 = m * z0 / Math.sin(G);
+  r.lead = Math.PI * m * z0 / Math.cos(G);
+  r.px = Math.PI * m / Math.cos(G);
+  // working zone & max shift
+  r.workLen = p.h / Math.tan(A) + 0.9 * r.lead;
+  r.maxShift = p.cutLen - r.workLen;
+  // resharpening / tool life
+  r.nResharp = Math.floor(p.usable / p.resharp + 1e-9);
+  r.partsPerResharp = Math.floor(p.mPerTooth * 1000 * ng * (r.maxShift / r.px) / (z * p.b));
+  r.partsPerHob = r.partsPerResharp * (r.nResharp + 1);
+  // passes
+  const passes = [];
+  const cuts = [p.cut1];
+  if (p.cut2 && p.cut2.depth > 0) cuts.push(p.cut2);
+  for (const c of cuts) {
+    const T = c.depth;
+    const n = c.vc * 1000 / (Math.PI * D0);
+    const nT = n * z0 / z;
+    const i = ng / z0;
+    const hcu = 4.9 * m * Math.pow(z, 9.25e-3 * B - 0.542) * Math.exp(-0.015 * B) *
+      Math.exp(-0.015 * (p.x || 0)) * Math.pow(D0 / 2 / m, -8.25e-3 * B - 0.225) * Math.pow(i, -0.877) *
+      Math.pow(c.fa / m, 0.511) * Math.pow(T / m, 0.319);
+    const feedMarks = c.fa * c.fa * Math.tan(A) / (4 * r.d0) * 1000;
+    const profMarks = Math.PI ** 2 * m * z0 * z0 * Math.sin(A) / (4 * z * ng * ng) * 1000;
+    const tg = Math.tan(G);
+    const Ta = c.appDepth || T;
+    const aT = c.aT || Ta, aOD = c.aOD || p.gearOD; // 2. pasoda diş boşluğu açık: çakı yalnız kalan katmana girer
+    const approach = Math.max(0, 1.0458 * Math.sqrt(aT * (D0 - aT)) + 1.3692 * tg * Math.sqrt(aT * (aOD - aT)) - 2.1583);
+    const over = 2.5 + 0.5 * tg * Ta / Math.tan(A);
+    const k = z / (c.fa * n * z0); // min per mm of axial travel
+    passes.push({
+      n, nT, hcu, feedMarks, profMarks, approach, over,
+      tCut: bTot * k, tApp: approach * k, tOver: over * k,
+      tTot: (bTot + approach + over) * k
+    });
+  }
+  r.passes = passes;
+  r.total = passes.reduce((s, q) => s + q.tTot, 0);
+  r.perPart = r.total / parts;
+  return r;
+}
+const SAMPLES = {
+  DA7: { m: 4.25, alpha: 30, z: 53, x: 0, beta: 0, gearOD: 233.339, h: 7.65, b: 40, hobOD: 100, cutLen: 110, gashes: 17, threads: 2, leadDeg: 5 + 21 / 60, usable: 5.906, cut1: { depth: 7.65, vc: 120, fa: 2.5 }, clamp: 1, mPerTooth: 5, resharp: 0.3,
+    sheet: { n: 381, nT: 14, hcu: 0.196, fm: 9.9, pm: 1.4, tc: 1.11, ta: 0.86, la: 30.97, to: 0.09, lo: 3.12, tt: 2.06, shift: 72.6, nr: 19, ppr: 217, pph: 4340 } },
+  DA8: { m: 4.25, alpha: 30, z: 58, x: 0, beta: 0, gearOD: 255.002, h: 7.65, b: 44, hobOD: 100, cutLen: 110, gashes: 17, threads: 2, leadDeg: 5 + 21 / 60, usable: 5.906, cut1: { depth: 7.65, vc: 120, fa: 2.5 }, clamp: 1, mPerTooth: 5, resharp: 0.3,
+    sheet: { n: 381, nT: 13, hcu: 0.186, fm: 9.9, pm: 1.3, tc: 1.34, ta: 0.95, la: 31.21, to: 0.09, lo: 3.12, tt: 2.38, shift: 72.6, nr: 19, ppr: 180, pph: 3600 } },
+  DA9: { m: 4.25, alpha: 30, z: 65, x: 0, beta: 0, gearOD: 287.184, h: 7.651, b: 45, hobOD: 100, cutLen: 110, gashes: 17, threads: 2, leadDeg: 5 + 21 / 60, usable: 5.906, cut1: { depth: 7.651, vc: 120, fa: 2.5 }, clamp: 1, mPerTooth: 5, resharp: 0.3,
+    sheet: { n: 381, nT: 11, hcu: 0.175, fm: 9.9, pm: 1.1, tc: 1.53, ta: 1.07, la: 31.57, to: 0.11, lo: 3.12, tt: 2.71, shift: 72.6, nr: 19, ppr: 157, pph: 3140 } },
+  J9: { m: 8, alpha: 20, z: 40, x: 0, beta: 0, gearOD: 336, h: 17.501, b: 60, hobOD: 130, cutLen: 140, gashes: 12, threads: 1, leadDeg: 4 + 8 / 60, usable: 11.42, cut1: { depth: 17.501, vc: 100, fa: 2 }, clamp: 1, mPerTooth: 5, resharp: 0.3,
+    sheet: { n: 244, nT: 6, hcu: 0.237, fm: 3.3, pm: 1.2, tc: 4.9, ta: 4.22, la: 51.63, to: 0.35, lo: 4.24, tt: 9.46, shift: 69.2, nr: 38, ppr: 68, pph: 2652 } },
+  J11: { m: 8, alpha: 20, z: 48, x: 0, beta: 0, gearOD: 401.618, h: 17.28, b: 65, hobOD: 130, cutLen: 140, gashes: 12, threads: 1, leadDeg: 4 + 8 / 60, usable: 11.42, cut1: { depth: 17.28, vc: 100, fa: 2.2 }, clamp: 1, mPerTooth: 5, resharp: 0.3,
+    sheet: { n: 244, nT: 5, hcu: 0.224, fm: 4, pm: 1, tc: 5.79, ta: 4.64, la: 52.06, to: 0.38, lo: 4.22, tt: 10.81, shift: 69.8, nr: 38, ppr: 53, pph: 2067 } },
+};
+// Cutting-data recommendation (hobbing)
+// Base: Bianco Gianfranco "Working Conditions" Table 1 & 3 (HSS M35/ASP30 TiAlN wet, module 1.5-3; carbide wet/dry)
+const RM = [600, 700, 800, 900, 1000, 1100];
+const V_HSS = [120, 110, 100, 85, 70, 60];
+const V_HM_DRY = [320, 290, 270, 240, 210, 180];
+const V_HM_WET = [305, 280, 240, 200, 180, 160];
+const H_HSS = [0.35, 0.32, 0.29, 0.26, 0.23, 0.20];
+const H_HM_WET = [0.18, 0.17, 0.16, 0.15, 0.14, 0.14];
+const H_HM_DRY = [0.16, 0.16, 0.16, 0.15, 0.14, 0.14]; // research: dry carbide hcu 0.135-0.16 mm
+const FA_MAX = { 1: 6, 2: 4.5, 3: 3.5, 4: 3, 5: 2.5 };
+// [id, name, Rm N/mm², speed factor (machinability), group, feed factor]
+const MATERIALS = [
+  ['c45', 'C45 / Ck45 normalize', 650, 1, 'Islah çelikleri'],
+  ['c45v', 'C45 ıslah', 750, 1, 'Islah çelikleri'],
+  ['41cr4', '41Cr4 ıslah', 900, 1, 'Islah çelikleri'],
+  ['34crmo4', '34CrMo4 ıslah', 900, 1, 'Islah çelikleri'],
+  ['42crmo4n', '42CrMo4 tavlı / normalize', 800, 1, 'Islah çelikleri'],
+  ['42crmo4v', '42CrMo4 ıslah (900–1100)', 1000, 1, 'Islah çelikleri'],
+  ['50crmo4', '50CrMo4 ıslah', 1000, 0.95, 'Islah çelikleri'],
+  ['34crnimo6', '34CrNiMo6 ıslah', 1050, 0.95, 'Islah çelikleri'],
+  ['30crnimo8', '30CrNiMo8 ıslah', 1100, 0.9, 'Islah çelikleri'],
+  ['16mncr5', '16MnCr5 tavlı / BG', 600, 1, 'Sementasyon çelikleri'],
+  ['20mncr5', '20MnCr5 tavlı / BG', 650, 1, 'Sementasyon çelikleri'],
+  ['20mocr4', '20MoCr4 tavlı / BG', 600, 1, 'Sementasyon çelikleri'],
+  ['8620', '20NiCrMo2-2 (SAE 8620)', 650, 1, 'Sementasyon çelikleri'],
+  ['15crni6', '15CrNi6', 650, 0.95, 'Sementasyon çelikleri'],
+  ['17crni66', '17CrNi6-6', 700, 0.95, 'Sementasyon çelikleri'],
+  ['18crnimo', '18CrNiMo7-6', 750, 0.95, 'Sementasyon çelikleri'],
+  ['14nicr14', '14NiCr14', 700, 0.9, 'Sementasyon çelikleri'],
+  ['31crmov9', '31CrMoV9 ıslah', 1000, 1, 'Nitrürasyon çelikleri'],
+  ['34cralni7', '34CrAlNi7 ıslah', 900, 0.95, 'Nitrürasyon çelikleri'],
+  ['14305', '1.4305 X8CrNiS18-9 (otomat)', 600, 0.6, 'Paslanmaz çelikler', 0.8],
+  ['14301', '1.4301 X5CrNi18-10 (304)', 600, 0.45, 'Paslanmaz çelikler', 0.8],
+  ['14404', '1.4404 X2CrNiMo17-12-2 (316L)', 600, 0.42, 'Paslanmaz çelikler', 0.8],
+  ['14571', '1.4571 X6CrNiMoTi17-12-2 (316Ti)', 600, 0.4, 'Paslanmaz çelikler', 0.8],
+  ['14462', '1.4462 dupleks X2CrNiMoN22-5-3', 750, 0.32, 'Paslanmaz çelikler', 0.75],
+  ['14021', '1.4021 X20Cr13 tavlı (martenzitik)', 700, 0.6, 'Paslanmaz çelikler'],
+  ['14057', '1.4057 X17CrNi16-2 ıslah', 900, 0.5, 'Paslanmaz çelikler'],
+  ['14122', '1.4122 X39CrMo17-1 ıslah', 850, 0.5, 'Paslanmaz çelikler'],
+  ['14542', '1.4542 17-4PH çözelti tavlı', 1000, 0.45, 'Paslanmaz çelikler'],
+  ['12344', '1.2344 X40CrMoV5-1 tavlı (≤229 HB)', 770, 0.75, 'Takım çelikleri'],
+  ['12379', '1.2379 X153CrMoV12 tavlı', 800, 0.6, 'Takım çelikleri'],
+  ['s235', 'S235 yapı çeliği', 400, 1.05, 'Yapı çelikleri ve döküm'],
+  ['s355', 'S355 yapı çeliği', 550, 1.05, 'Yapı çelikleri ve döküm'],
+  ['gjl', 'GJL-250 gri döküm', 600, 1.15, 'Yapı çelikleri ve döküm'],
+  ['gjs4', 'GJS-400 küresel grafitli döküm', 450, 1.05, 'Yapı çelikleri ve döküm'],
+  ['gjs', 'GJS-600 küresel grafitli döküm', 700, 1, 'Yapı çelikleri ve döküm'],
+  ['gjs7', 'GJS-700 küresel grafitli döküm', 800, 0.95, 'Yapı çelikleri ve döküm'],
+  ['other', 'Diğer — çekme dayanımını girin', 800, 1, 'Diğer'],
+];
+const TOOLS = [
+  ['m2', 'HSS M2 (1.3343)', 0.85, 'hss'],
+  ['m35', 'HSS-E M35 (1.3243, EMo5Co5)', 1.0, 'hss'],
+  ['asp2030', 'PM-HSS ASP 2030', 1.0, 'hss'],
+  ['asp2052', 'PM-HSS ASP 2052', 1.2, 'hss'],
+  ['s390', 'PM-HSS Böhler S390', 1.3, 'hss'],
+  ['asp2060', 'PM-HSS ASP 2060', 1.3, 'hss'],
+  ['hm', 'Karbür (Hartmetall)', 1.0, 'hm'],
+];
+const COATS = [
+  ['uncoated', 'Kaplamasız (hiç kaplama yok)', 0.65],
+  ['none', 'Göğsü bilenmiş (yanakları kaplı)', 0.85],
+  ['tin', 'TiN', 0.9],
+  ['ticn', 'TiCN', 0.95],
+  ['tialn', 'TiAlN (Futura vb.)', 1.0],
+  ['alcrona', 'AlCrN (Balinit Alcrona)', 1.05],
+  ['alcronapro', 'AlCrN Pro / nACo / Nanosphere', 1.1],
+];
+function interp(xs, ys, x) {
+  if (x <= xs[0]) return ys[0] + (ys[1] - ys[0]) / (xs[1] - xs[0]) * (x - xs[0]) * 0.5; // gentle extrapolation below 600
+  if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+  for (let i = 0; i < xs.length - 1; i++) if (x <= xs[i + 1]) return ys[i] + (ys[i + 1] - ys[i]) * (x - xs[i]) / (xs[i + 1] - xs[i]);
+}
+function hcuOf(p, T, fa) {
+  const B = Math.abs(p.beta || 0), m = p.m; // Hoffmeister 1970 Gl.(25): β derece, doğrusal
+  return 4.9 * m * Math.pow(p.z, 9.25e-3 * B - 0.542) * Math.exp(-0.015 * B) * Math.exp(-0.015 * (p.x || 0)) *
+    Math.pow(p.hobOD / 2 / m, -8.25e-3 * B - 0.225) * Math.pow(p.gashes / p.threads, -0.877) * Math.pow(fa / m, 0.511) * Math.pow(T / m, 0.319);
+}
+// Köchig 2019 (IFQ Magdeburg): geometri etkisi. Düz dişlide kesim yayı uzun → β=0° için ×0,85, β≥25° için ×1,0.
+// İlk kesimin derinliği 2,25·m'yi aşarsa (yüksek diş, tek paso) hız düşer: ×(2,25m/T)^0,5, en az ×0,85.
+function geoK(p) {
+  const two = String(p.passes) === '2' && p.d1 > 0 && p.d1 < p.h;
+  const T1 = two ? +p.d1 : +p.h, m = +p.m || 1;
+  const kb = 0.85 + 0.15 * Math.min(1, Math.abs(+p.beta || 0) / 25);
+  const kt = T1 > 2.25 * m ? Math.max(0.85, Math.sqrt(2.25 * m / T1)) : 1;
+  return { kb, kt, T1 };
+}
+function recommend(p) {
+  const tool = TOOLS.find(t => t[0] === p.tool), coat = COATS.find(c => c[0] === p.coat);
+  const mat = MATERIALS.find(m => m[0] === p.mat) || MATERIALS[MATERIALS.length - 1];
+  const rm = p.rm, hm = tool[3] === 'hm', dry = p.cool === 'dry';
+  const warn = [];
+  const f = [];
+  let base;
+  if (hm) { base = interp(RM, dry ? V_HM_DRY : V_HM_WET, rm); f.push(['Karbür, ' + (dry ? 'kuru' : 'sulu') + ' temel hız (' + Math.round(rm) + ' N/mm²)', base, true]); }
+  else { base = interp(RM, V_HSS, rm); f.push(['HSS sulu temel hız (' + Math.round(rm) + ' N/mm²)', base, true]); }
+  let k = 1;
+  const add = (t, v) => { if (Math.abs(v - 1) > 1e-9) { f.push([t, v]); k *= v; } };
+  if (!hm) add('Takım malzemesi: ' + tool[1], tool[2]);
+  add('Kaplama: ' + coat[1], hm ? (coat[0] === 'uncoated' || coat[0] === 'none' ? 0.9 : 1) : coat[2]);
+  add('Malzeme işlenebilirliği', mat[3]);
+  const km = p.m > 3 ? Math.pow(3 / p.m, 0.33) : 1;
+  add('Modül ' + p.m + ' (> 3 ise hız düşer)', km);
+  const G = geoK(p);
+  add('Helis açısı ' + (+p.beta || 0) + '° (düz dişlide kesim yayı uzun — Köchig)', G.kb);
+  add('İlk kesim derinliği ' + (+G.T1).toFixed(1) + ' mm = ' + (G.T1 / p.m).toFixed(2) + '·m (yüksek diş — Köchig)', G.kt);
+  if (!hm && dry) {
+    if (tool[0] === 'm2' || coat[0] === 'none' || coat[0] === 'uncoated') { add('Kuru kesim (kaplamasız/M2 — önerilmez)', 0.8); warn.push('Kaplamasız veya M2 çakıyla kuru kesim önerilmez; sulu kesin.'); }
+    else add('Kuru kesim (kaplamalı PM-HSS)', 1.3);
+  }
+  const RIG = { rigid: ['rijit', 1, 1], mid: ['orta', 0.9, 0.75], weak: ['zayıf', 0.8, 0.55] };
+  const rg = RIG[p.rigUse] || RIG.rigid;
+  add('Bağlama rijitliği: ' + rg[0], rg[1]);
+  if (p.machine === 'conv') add('Konvansiyonel (CNC olmayan) tezgâh', 0.87);
+  if (p.shop && p.shop !== 1) add('Atölye düzeltme katsayısı', p.shop);
+  const vRough = base * k;
+  const passes = [];
+  const two = p.passes === 2 && p.d1 > 0 && p.d1 < p.h;
+  const depths = two ? [p.d1, p.h - p.d1] : [p.h];
+  let hmax = hm ? interp(RM, dry ? H_HM_DRY : H_HM_WET, rm) : interp(RM, H_HSS, rm);
+  const hPct = p.hPct > 0 ? p.hPct : 80;
+  const hTarget = hPct / 100 * hmax * Math.min(1, mat[5] ?? mat[3]);
+  if (hPct > 100) warn.push('Talaş kalınlığı hedefi tablodaki azami değerin üstünde (%' + Math.round(hPct) + '): çakı aşınması ve diş kırılması riski artar.'); // poorer machinability: lower feed too
+  const d0 = p.m * p.threads / Math.sin(p.leadDeg * Math.PI / 180);
+  const tanA = Math.tan(p.alpha * Math.PI / 180);
+  let finKUsed = 1;
+  depths.forEach((T, i) => {
+    const fin = two && i === 1;
+    const k2 = p.finK > 0 ? p.finK : Math.min(1.3, 1 + 0.3 * (1 - T / p.h));
+    if (fin) finKUsed = k2;
+    const vc = Math.round((fin ? vRough * k2 : vRough) / 5) * 5;
+    // feed: chip-thickness limit, feed-mark limit, starts limit
+    const faChip = p.m * Math.pow(hTarget / hcuOf(p, T, p.m), 1 / 0.511);
+    const fm = fin ? p.fmFin : p.fmRough;
+    const faMark = Math.sqrt(fm / 1000 * 4 * d0 / tanA);
+    const faStart = FA_MAX[Math.min(5, p.threads)] || 2.5;
+    const lims = [['talaş kalınlığı', faChip], ['ilerleme izi ' + fm + ' µm', faMark], [p.threads + ' ağızlı çakı üst sınırı', faStart]];
+    lims.sort((a, b) => a[1] - b[1]);
+    const fa = Math.max(0.3, Math.floor(lims[0][1] * rg[2] * 10) / 10);
+    if (rg[2] < 1) lims[0][0] += ' × ' + rg[2] + ' (bağlama)';
+    passes.push({ depth: T, appDepth: i ? p.h : T, aT: T, aOD: i ? p.gearOD - 2 * depths[0] : p.gearOD, vc, fa, limit: lims[0][0], fin });
+  });
+  if (mat[4] === 'Paslanmaz çelikler') { if (dry) warn.push('Paslanmaz çelikte kuru kesim önerilmez: kesme yağıyla sulu kesin.'); if (mat[5]) warn.push('Östenitik paslanmaz pekleşir: çakı keskin olmalı, ilerleme çok düşürülmemeli (talaş incelirse sertleşmiş yüzeyi ezer).'); }
+  if (rm > 1100) warn.push('1100 N/mm² üzeri sert malzeme: tablo dışı. Karbür çakı ve deneme kesimi gerekir.');
+  if (hm && p.machine === 'conv') warn.push('Karbür çakı yalnız rijit, yüksek devirli modern tezgâhlarda kullanılmalı.');
+  return { finKUsed, finAuto: !(p.finK > 0), rig: rg, base, factors: f, vRough, passes, hmax, hTarget, d0, warn };
+}
+// Atölye referanslı öneri motoru. reco.js (MATERIALS, TOOLS, COATS, RM, tablolar, interp, hcuOf) ve calc.js (calc) gerekir.
+const RIGS = { rigid: ['Rijit', 1, 1], mid: ['Orta', 0.9, 0.6], weak: ['Zayıf', 0.8, 0.46] }; // ilerleme oranları atölye işlerinden (maag / witte)
+const SEED_REFS = [
+  { id: 'seed-mn14', seed: true, name: 'mn14/z24/20 ales sağ', note: 'Tezgâh ekranı: 45 m/dk, 1,2 mm/tur, Z1 2,7 mm/dk. Çakı çapı, kanal sayısı, dişli dış çapı, genişlik, derinlik ve helis tahmini.',
+    v: { m: 14, z: 24, alpha: 20, beta: 0, gearOD: 364, b: 100, h: 31.5, mat: 'other', rm: 800, tool: 'm35', coat: 'uncoated', hobOD: 263, gashes: 12, threads: 1, leadDeg: 3.5667, passes: '2', d1: 27, rig: 'rigid', dir: 'climb' },
+    used: { vc1: 45, fa1: 1.2 } },
+  { id: 'seed-mn55', seed: true, name: 'Mn5,5/z12/20 maag', note: 'Tezgâh ekranı: 40 m/dk, 0,45 mm/tur. 1.2344, S390 kaplamasız, uzun mil (orta bağlama).',
+    v: { m: 5.5, z: 12, alpha: 20, beta: 6, x: 0.5996, gearOD: 81, b: 105, h: 10.894, mat: '12344', rm: 770, tool: 's390', coat: 'uncoated', hobOD: 125.7, gashes: 14, threads: 1, leadDeg: 2.7333, passes: '2', d1: 8, rig: 'mid', dir: 'climb' },
+    used: { vc1: 40, fa1: 0.45 } },
+  { id: 'seed-mn35', seed: true, name: 'Mn3,5/z12/20 witte', note: 'Tezgâh ekranı: 50 m/dk, 1,2 mm/tur, tek kesim. 1.2344, S390 kaplamasız.',
+    v: { m: 3.5, z: 12, alpha: 20, beta: 0, x: 0.8022, gearOD: 52, b: 45, h: 6.5673, mat: '12344', rm: 770, tool: 's390', coat: 'uncoated', hobOD: 101, gashes: 12, threads: 1, leadDeg: 2.1833, passes: '1', d1: '', rig: 'rigid', dir: 'climb' },
+    used: { vc1: 50, fa1: 1.2 } },
+];
+function fnd(a, k) { return a.find(x => x[0] === k); }
+function matOf(p) { return fnd(MATERIALS, p.mat) || fnd(MATERIALS, 'other'); }
+function rmOf(p) { return p.rm > 0 ? p.rm : matOf(p)[2]; }
+// Malzeme/takım/kaplama/modül/bağlama ile modelin hızı (yalnız oranlar için kullanılır)
+function modelV(p) {
+  const tool = fnd(TOOLS, p.tool) || TOOLS[1], coat = fnd(COATS, p.coat) || COATS[3], mat = matOf(p), rm = rmOf(p), hm = tool[3] === 'hm';
+  let v = hm ? interp(RM, V_HM_WET, rm) : interp(RM, V_HSS, rm) * tool[2];
+  v *= hm ? (coat[0] === 'none' || coat[0] === 'uncoated' ? 0.9 : 1) : coat[2];
+  v *= mat[3] * (p.m > 3 ? Math.pow(3 / p.m, 0.33) : 1) * (RIGS[p.rig] || RIGS.rigid)[1];
+  const G = geoK(p);
+  return v * G.kb * G.kt;
+}
+// Talaş kalınlığı sınırı (malzeme + bağlama)
+function hLim(p) {
+  const tool = fnd(TOOLS, p.tool) || TOOLS[1], mat = matOf(p), rm = rmOf(p);
+  const h = tool[3] === 'hm' ? interp(RM, H_HM_WET, rm) : interp(RM, H_HSS, rm);
+  return h * Math.min(1, mat[5] ?? mat[3]) * (RIGS[p.rig] || RIGS.rigid)[2];
+}
+function faFor(p, T, h) { return p.m * Math.pow(h / hcuOf(p, T, p.m), 1 / 0.511); }
+function refScore(p, r) {
+  const a = matOf(p), b = matOf(r.v), ta = fnd(TOOLS, p.tool) || TOOLS[1], tb = fnd(TOOLS, r.v.tool) || TOOLS[1];
+  let s = 0;
+  if (a[4] !== b[4]) s += 3; else if (a[0] !== b[0]) s += 1;
+  s += Math.abs(rmOf(p) - rmOf(r.v)) / 200;
+  if (ta[3] !== tb[3]) s += 5; else if (ta[0] !== tb[0]) s += 0.7;
+  if (p.coat !== r.v.coat) s += 0.5;
+  s += Math.abs(Math.log(p.m / r.v.m)) * 2;
+  if (p.rig !== r.v.rig) s += 0.3;
+  return s;
+}
+function shopRecommend(p, refs) {
+  const two = String(p.passes) === '2' && p.d1 > 0 && p.d1 < p.h;
+  const T1 = two ? p.d1 : p.h, T2 = two ? p.h - p.d1 : 0;
+  const ok = refs.filter(r => r.v && r.used && r.used.vc1 > 0 && r.used.fa1 > 0 && r.v.m > 0 && r.v.z > 0 && r.v.hobOD > 0 && r.v.gashes > 0 && r.v.threads > 0);
+  let ref = null, sc = Infinity;
+  for (const r of ok) { const s = refScore(p, r); if (s < sc) { sc = s; ref = r; } }
+  const why = [], cuts = [];
+  let vc1, h1;
+  if (ref) {
+    const rp = { ...ref.v, x: ref.v.x || 0, beta: ref.v.beta || 0 };
+    const rT1 = String(rp.passes) === '2' && rp.d1 > 0 && rp.d1 < rp.h ? rp.d1 : rp.h;
+    const kv = modelV(p) / modelV(rp), hRef = hcuOf(rp, rT1, ref.used.fa1), kh = hLim(p) / hLim(rp);
+    vc1 = ref.used.vc1 * kv; h1 = hRef * kh;
+    const lim = hLim(p), lo = 0.6 * lim, hi = (p.surf === 'grind' ? 1.0 : 0.9) * lim;
+    if (h1 > hi) { why.push(['Optimizasyon', 'referansın talaş kalınlığı sınıra çok yakın (' + Math.round(h1 / lim * 100) + '%): %' + Math.round(hi / lim * 100) + '\'a düşürüldü']); h1 = hi; }
+    else if (h1 < lo) { why.push(['Optimizasyon', 'referansın talaş kalınlığı düşük (' + Math.round(h1 / lim * 100) + '%): %60\'a çıkarıldı']); h1 = lo; }
+    else why.push(['Optimizasyon', 'talaş kalınlığı uygun aralıkta (' + Math.round(h1 / lim * 100) + '% sınır), değiştirilmedi']);
+    why.push(['Referans iş', ref.name + (ref.seed ? ' (atölye örneği)' : '')]);
+    why.push(['Referansta kullanılan', ref.used.vc1 + ' m/dk · ' + ref.used.fa1 + ' mm/tur · talaş ' + hRef.toFixed(3) + ' mm']);
+    why.push(['Hız oranı (malzeme, çakı, kaplama, modül, helis, diş yüksekliği, bağlama)', '× ' + kv.toFixed(2)]);
+    why.push(['Talaş kalınlığı oranı (malzeme, bağlama)', '× ' + kh.toFixed(2)]);
+    if (sc > 3) why.push(['Uyarı', 'Bu işe çok benzeyen referans yok; sonucu dikkatle deneyin.']);
+  } else {
+    vc1 = modelV(p); h1 = 0.8 * hLim(p);
+    why.push(['Referans iş', 'yok — genel tablo kullanıldı']);
+  }
+  vc1 = Math.max(5, Math.round(vc1));
+  const faMax = ({ 1: 6, 2: 4.5, 3: 3.5, 4: 3, 5: 2.5 })[Math.min(5, p.threads)] || 2.5;
+  const fa1 = Math.max(0.05, Math.min(faMax, Math.floor(faFor(p, T1, h1) * 100) / 100));
+  why.push(['Hedef talaş kalınlığı', h1.toFixed(3) + ' mm']);
+  cuts.push({ total: T1, take: T1, vc: vc1, fa: fa1 });
+  if (two) {
+    let vc2, fa2;
+    if (ref && ref.used.vc2 > 0 && ref.used.fa2 > 0) {
+      vc2 = Math.round(vc1 * ref.used.vc2 / ref.used.vc1); fa2 = Math.floor(fa1 * ref.used.fa2 / ref.used.fa1 * 100) / 100;
+      why.push(['2. kesim', 'referanstaki 2./1. kesim oranı ile']);
+    } else {
+      const k2 = Math.min(1.3, 1 + 0.3 * (1 - T2 / p.h));
+      vc2 = Math.round(vc1 * k2);
+      fa2 = Math.min(faMax, 2 * fa1, Math.floor(faFor(p, T2, h1) * 100) / 100);
+      why.push(['2. kesim', 'diş boşluğu açık: hız × ' + k2.toFixed(2) + ', aynı talaş kalınlığıyla ilerleme (en çok 2 × 1. kesim)']);
+    }
+    cuts.push({ total: p.h, take: T2, vc: vc2, fa: fa2, aT: T2, aOD: p.gearOD - 2 * T1 });
+  }
+  applySurface(p, cuts, why);
+  return { ref, score: sc, cuts, why };
+}
+const FM = { grind: 15, finish: 4 }; // izin verilen ilerleme izi derinliği, µm
+function faMark(p, um) { const d0 = p.m * p.threads / Math.sin(p.leadDeg * Math.PI / 180); return Math.sqrt(um / 1000 * 4 * d0 / Math.tan(p.alpha * Math.PI / 180)); }
+function applySurface(p, cuts, why) {
+  const last = cuts[cuts.length - 1];
+  if (p.surf === 'finish') {
+    const lim = Math.floor(faMark(p, FM.finish) * 100) / 100;
+    if (last.fa > lim) { why.push(['Finish yüzey', 'son kesimde ilerleme izi ≤ ' + FM.finish + ' µm: ilerleme ' + last.fa.toFixed(2) + ' → ' + lim.toFixed(2) + ' mm/tur']); last.fa = lim; }
+    else why.push(['Finish yüzey', 'son kesimde ilerleme izi zaten ≤ ' + FM.finish + ' µm']);
+    if (cuts.length > 1) { const k = Math.max(1.2, last.vc / cuts[0].vc); const v = Math.round(cuts[0].vc * k); if (v !== last.vc) why.push(['Finish yüzey', 'son kesim hızı en az × 1,2: ' + last.vc + ' → ' + v + ' m/dk']); last.vc = v; }
+  } else {
+    const lim = Math.floor(faMark(p, FM.grind) * 100) / 100;
+    cuts.forEach((c, i) => { if (c.fa > lim) { why.push(['Taşlama paylı', `kesim ${i + 1}: ilerleme izi ≤ ${FM.grind} µm sınırı: ${c.fa.toFixed(2)} → ${lim.toFixed(2)} mm/tur`]); c.fa = lim; } });
+    why.push(['Taşlama paylı', 'yüzey taşlanacağı için kaba değerler; ilerleme izi en çok ' + FM.grind + ' µm']);
+  }
+}
+function shopRun(p, refs, ov) {
+  const R = shopRecommend(p, refs); R.mode = 'shop';
+  R.cuts.forEach((c, i) => { const v = ov['vc' + (i + 1)], f = ov['fa' + (i + 1)]; if (v > 0) { c.vc = v; c.manV = 1; } if (f > 0) { c.fa = f; c.manF = 1; } });
+  const c1 = R.cuts[0], c2 = R.cuts[1];
+  const r = calc({ ...p, cutLen: 0, usable: 0, mPerTooth: 5, resharp: 0.3, clamp: 1,
+    cut1: { depth: c1.take, vc: c1.vc, fa: c1.fa }, cut2: c2 ? { depth: c2.take, appDepth: p.h, aT: c2.aT, aOD: c2.aOD, vc: c2.vc, fa: c2.fa } : null });
+  R.cuts.forEach((c, i) => { const q = r.passes[i]; Object.assign(c, { n: q.n, nT: q.nT, z1: q.nT * c.fa, hcu: q.hcu, fm: q.feedMarks, app: q.approach, over: q.over, t: q.tTot }); });
+  R.total = r.total;
+  return R;
+}
+// ---- Yöntem A: Uzman (Vergnano) + tezgâh teknoloji önerisi harmanı ----
+// Tezgâh teknoloji önerisi verisi: mn14, Rm 800, HSS kaplamasız → 27 m/dk, 0,667 mm/tur; uzman modeli aynı iş için ≈40 m/dk, 0,7 mm/tur.
+const MACH_K = { v: 27 / 40, f: 0.667 / 0.7 };
+function expertRun(p, tp) {
+  const two = String(p.passes) === '2', fin = p.surf === 'finish';
+  const q = { ...p, passes: two ? 2 : 1, cool: 'wet', machine: 'cnc', shop: 1, fmRough: fin && !two ? FM.finish : FM.grind, fmFin: fin ? FM.finish : FM.grind, rigUse: p.rig || 'rigid', hPct: fin ? 80 : 90, finK: NaN, cutLen: 0, usable: 0 };
+  const E = recommend(q), why = [];
+  const cuts = E.passes.map((c, i) => {
+    const vE = c.vc, fE = c.fa;
+    const own = i === 0 && tp && tp.vc1 > 0 && tp.fa1 > 0;
+    const vM = own ? tp.vc1 : vE * MACH_K.v, fM = own ? tp.fa1 : fE * MACH_K.f;
+    const vc = Math.max(5, Math.round((vE + vM) / 2)), fa = Math.max(0.05, Math.floor((fE + fM) / 2 * 100) / 100);
+    why.push([`Kesim ${i + 1}: uzman (Vergnano modeli)`, `${vE} m/dk · ${fE.toFixed(2)} mm/tur`]);
+    why.push([`Kesim ${i + 1}: tezgâh teknolojisi${own ? ' (girdiğiniz öneri)' : ' (tahmini)'}`, `${vM.toFixed(0)} m/dk · ${fM.toFixed(2)} mm/tur`]);
+    return { total: i ? p.h : c.depth, take: c.depth, vc, fa, aT: c.aT, aOD: c.aOD };
+  });
+  why.push(['Harman', 'iki değerin ortalaması']);
+  if (fin && cuts.length > 1) { const v = Math.round(Math.max(cuts[1].vc, cuts[0].vc * 1.2)); if (v !== cuts[1].vc) why.push(['Finish yüzey', 'son kesim hızı en az × 1,2: ' + cuts[1].vc + ' → ' + v + ' m/dk']); cuts[1].vc = v; }
+  why.push([fin ? 'Finish yüzey' : 'Taşlama paylı', fin ? 'son kesimde ilerleme izi ≤ ' + FM.finish + ' µm, talaş kalınlığı sınırın %80\'i' : 'ilerleme izi ≤ ' + FM.grind + ' µm, talaş kalınlığı sınırın %90\'ı']);
+  return finishRun(p, cuts, { mode: 'expert', why, cuts });
+}
+function finishRun(p, cuts, R) {
+  const c1 = cuts[0], c2 = cuts[1];
+  const r = calc({ ...p, cutLen: 0, usable: 0, mPerTooth: 5, resharp: 0.3, clamp: 1,
+    cut1: { depth: c1.take, vc: c1.vc, fa: c1.fa }, cut2: c2 ? { depth: c2.take, appDepth: p.h, aT: c2.aT, aOD: c2.aOD, vc: c2.vc, fa: c2.fa } : null });
+  cuts.forEach((c, i) => { const q = r.passes[i]; Object.assign(c, { n: q.n, nT: q.nT, z1: q.nT * c.fa, hcu: q.hcu, fm: q.feedMarks, app: q.approach, over: q.over, t: q.tTot }); });
+  R.total = r.total; R.cuts = cuts; return R;
+}
+
+// ---- Yöntem C: Bilimsel harman ----
+// Literatür modeli (sulu kesim): Hipke 2011 — kaplamalı PM-HSS, sementasyon çeliği, sulu: 100–130 m/dk → 20MnCr5 için 110 m/dk.
+// Kontrol: Hoffmeister 1970 — kaplamasız HSS, 34Cr4 (≈620 N/mm²), m2,75, β26°, kesme yağı: 70 m/dk (model ≈73).
+// Geometri: Köchig 2019 (modül, helis, diş yüksekliği). Talaş: Hoffmeister 1970 Gl.(25); PM-HSS için 0,15–0,30 mm (Hipke), 0,10 mm altı kenar körelmesi (Hoffmeister).
+const SCI = { v20: 110, rm20: 650, hMin: 0.10 };
+function sciRun(p) {
+  const why = [], tool = fnd(TOOLS, p.tool) || TOOLS[1], hm = tool[3] === 'hm';
+  const two = String(p.passes) === '2' && p.d1 > 0 && p.d1 < p.h, T1 = two ? p.d1 : p.h, T2 = two ? p.h - p.d1 : 0;
+  const kLit = hm ? 1 : SCI.v20 / interp(RM, V_HSS, SCI.rm20);
+  const vc1 = Math.max(5, Math.round(modelV(p) * kLit));
+  why.push(['Literatür hızı', hm ? 'karbür tablosu' : 'sulu, kaplamalı PM-HSS, 20MnCr5 = ' + SCI.v20 + ' m/dk (Hipke); malzeme, çakı, kaplama, modül, helis, diş yüksekliği ve bağlamaya göre ölçeklendi']);
+  const lim = hLim(p);
+  let h = 0.8 * lim; if (h < SCI.hMin && lim > SCI.hMin) h = SCI.hMin;
+  why.push(['Literatür talaş kalınlığı', h.toFixed(3) + ' mm (sınırın %80\'i, en az ' + SCI.hMin + ' mm)']);
+  const faMax = ({ 1: 6, 2: 4.5, 3: 3.5, 4: 3, 5: 2.5 })[Math.min(5, p.threads)] || 2.5;
+  const cuts = [{ total: T1, take: T1, vc: vc1, fa: Math.max(0.05, Math.min(faMax, Math.floor(faFor(p, T1, h) * 100) / 100)) }];
+  if (two) {
+    const k2 = Math.min(1.3, 1 + 0.3 * (1 - T2 / p.h));
+    cuts.push({ total: p.h, take: T2, vc: Math.round(vc1 * k2), fa: Math.min(faMax, 2 * cuts[0].fa, Math.floor(faFor(p, T2, h) * 100) / 100), aT: T2, aOD: p.gearOD - 2 * T1 });
+  }
+  applySurface(p, cuts, why);
+  return finishRun(p, cuts, { mode: 'sci', why, cuts });
+}
+function blendRun(p, refs, tp) {
+  const E = expertRun(p, tp), S = shopRun(p, refs, {}), B = sciRun(p);
+  const L = [['Uzman + tezgâh', E], ['Atölye', S], ['Literatür', B]];
+  const why = [];
+  const cuts = B.cuts.map((c, i) => {
+    const vs = L.map(x => x[1].cuts[i] ? x[1].cuts[i].vc : x[1].cuts[0].vc);
+    const hs = L.map(x => x[1].cuts[i] ? x[1].cuts[i].hcu : x[1].cuts[0].hcu);
+    const vc = Math.max(5, Math.round(vs.reduce((a, b) => a + b) / 3));
+    const h = hs.reduce((a, b) => a + b) / 3;
+    L.forEach((x, k) => why.push([`Kesim ${i + 1}: ${x[0]}`, `${vs[k]} m/dk · talaş ${hs[k].toFixed(3)} mm`]));
+    const faMax = ({ 1: 6, 2: 4.5, 3: 3.5, 4: 3, 5: 2.5 })[Math.min(5, p.threads)] || 2.5;
+    let fa = Math.max(0.05, Math.min(faMax, Math.floor(faFor(p, c.take, h) * 100) / 100));
+    return { total: c.total, take: c.take, vc, fa, aT: c.aT, aOD: c.aOD };
+  });
+  why.push(['Harman', 'üç yöntemin hız ve talaş kalınlığı ortalaması; ilerleme ortalama talaş kalınlığından']);
+  applySurface(p, cuts, why);
+  if (p.surf === 'finish' && cuts.length > 1) cuts[1].vc = Math.round(Math.max(cuts[1].vc, cuts[0].vc * 1.2));
+  const R = finishRun(p, cuts, { mode: 'blend', why, cuts, ref: S.ref, score: S.score, parts: L });
+  return R;
+}
+// ---- Çakı ömrü: hedef parça/bileme → kesme hızı ----
+// Önerilen hızda diş başı 5 m (Vergnano sayfalarındaki "Meters per tooth") kabul edilir.
+// Ömür–hız ilişkisi: Stachurski & Kruszyński (Tehnički vjesnik 27(2), 2020), sulu kesim, HSS çakı, C45:
+// Taylor T ∝ Vc^-1,7573 (dakika). Bileme başına parça ∝ T·Vc ∝ Vc^-(1,7573-1) = Vc^-0,7573. Hız değişimi %60–130 ile sınırlı.
+const LIFE = { L0: 5, k: 0.7573, min: 0.6, max: 1.3 };
+// Varsayılan diş başı ömür modüle göre (Maiuri 2009, Gear Technology): ince modülde ulaşılabilir 4–5 m, m8,5 ve üstünde 1–2 m.
+// m ≤ 3: 4 m · m ≥ 8,5: 1,5 m · arada doğrusal.
+function L0of(m) { return m <= 3 ? 4 : m >= 8.5 ? 1.5 : 4 - 2.5 * (m - 3) / 5.5; }
+function lifeGeo(p) {
+  const G = p.leadDeg * Math.PI / 180, A = p.alpha * Math.PI / 180;
+  const px = Math.PI * p.m / Math.cos(G), work = p.h / Math.tan(A) + 0.9 * px * p.threads;
+  const shift = p.cutLen - work;
+  return { px, work, shift, perL: shift > 0 ? 1000 * p.gashes * (shift / px) / (p.z * p.b) : NaN };
+}
+function applyLife(p, R) {
+  const g = lifeGeo(p); R.life = null;
+  if (!(p.cutLen > 0) || !(g.shift > 0)) return;
+  const L0 = p.mPerTooth > 0 ? p.mPerTooth : L0of(p.m);
+  const partsRec = Math.floor(L0 * g.perL);
+  const info = { shift: g.shift, partsRec, L0, target: p.lifeParts > 0 ? p.lifeParts : null, k: 1 };
+  if (info.target) {
+    const Lreq = info.target / g.perL;
+    let k = Math.pow(L0 / Lreq, 1 / LIFE.k);
+    info.kRaw = k; k = Math.min(LIFE.max, Math.max(LIFE.min, k)); info.k = k; info.capped = k !== info.kRaw;
+    R.cuts.forEach(c => { c.vc = Math.max(5, Math.round(c.vc * k)); });
+    R.why.push(['Çakı ömrü hedefi', `${info.target} parça/bileme → hız × ${k.toFixed(2)}${info.capped ? ' (sınırda)' : ''}`]);
+  }
+  R.life = info;
+}
+function lifeParts(p, R, vRec, vNow) { // seçilen hızda tahmini parça/bileme
+  const g = lifeGeo(p); if (!(g.perL > 0)) return NaN;
+  return Math.floor((p.mPerTooth > 0 ? p.mPerTooth : L0of(p.m)) * Math.pow(vRec / vNow, LIFE.k) * g.perL);
+}
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fx=(v,d)=>isFinite(v)?(+v).toFixed(d).replace('.',','):'–';
+const d3=(v,n)=>isFinite(v)?(+v).toFixed(n):'–';
+const HELP={
+ m:'Dişlinin normal modülü (Liebherr: "Normal modül mn").',z:'Dişlinin diş sayısı.',alpha:'Normal kavrama açısı, genelde 20°.',beta:'Helis açısı; düz dişlide 0.',
+ x:'Profil kaydırma faktörü (Liebherr: "Kontrol ölçüleri" sekmesi). Bilinmiyorsa 0.',
+ gearOD:'Dişlinin dış (uç) çapı da2. Yaklaşma yolu buna göre hesaplanır.',b:'Diş genişliği. Kesme süresi bununla orantılı.',h:'Diş dibine kadar toplam dalma derinliği; 2 kesimde son kesimin indiği derinlik.',
+ mat:'İş parçası malzemesi. Seçince çekme dayanımı kendiliğinden dolar.',rm:'Çekme dayanımı (Liebherr: "İş parçası çekme mukavemeti"). Rm ≈ 3,45 × HB.',
+ tool:'Çakının çeliği (Liebherr: "Takım kesme maddesi").',coat:'Kaplama. Hiç kaplaması yoksa "Kaplamasız"; kaplamalı çakı bilenmişse "Göğsü bilenmiş".',
+ hobOD:'Çakının dış çapı. Çakı devri ve tabla devri buna göre hesaplanır.',gashes:'Çakının talaş kanalı sayısı.',threads:'Çakının ağız (geçiş) sayısı z0.',
+ leadDeg:'Çakının eğim açısı, ondalık derece: 3°34′ = 3,5667. Boşsa tahmin edilir.',
+ surf:'Taşlama paylı: diş sonra taşlanacak veya tıraşlanacak; kaba değerler, ilerleme izi en çok 15 µm. Finish: diş azdırmayla bitiyor; son kesimde ilerleme izi en çok 4 µm ve son kesim hızı en az %20 yüksek. Finish için 2 kesim önerilir.',
+ passes:'Tam derinliğe kaç kesimde inileceği (Liebherr: Kesim 1/2, 2/2).',d1:'2 kesimde 1. kesimin dalma derinliği; 2. kesim tam derinliğe iner. Boşsa tam derinliğin %90\'ı.',
+ rig:'Parçanın bağlanma sağlamlığı. Orta: uzun mil, punta var. Zayıf: ince/uzun, destek yok. Zayıfladıkça hız ve ilerleme düşer.',dir:'Liebherr\'deki "Kesim yönü". Hesabı değiştirmez.',
+ cutLen:'Çakının dişli kısmının boyu. Kaydırma boyu ve çakı ömrü bununla hesaplanır.',mPerTooth:'Program önerdiği hızda çakının her dişinin bir bileme arasında kaç metre kestiğini varsayar (meters per tooth). Boş bırakılırsa modüle göre alınır (Maiuri 2009): m3 ve altı 4 m, m8,5 ve üstü 1,5 m, arada kademeli. Kendi tezgâhınızda ölçtüğünüz değer farklıysa yazın.',lifeParts:'Bir bilemeden ötekine kesilmesini istediğiniz parça sayısı. Program kesme hızını buna göre ayarlar: daha çok parça için hız düşer, daha az parça için artar (en çok %30). Bilimsel veriye göre (Stachurski 2020, sulu kesim, HSS) hız %10 artınca bileme başına parça yalnız ≈%7 azalır; bu yüzden büyük ömür farkları yalnız hızla sağlanamaz. Boşsa öneri hızında tahmini parça sayısı gösterilir.',
+ tp_vc1:'Liebherr "Technology proposal" ekranının bu iş için verdiği kesme hızı.',tp_fa1:'Aynı ekranın verdiği eksenel ilerleme.',
+ u_vc1:'Tezgâhta 1. kesimde kullandığınız kesme hızı.',u_fa1:'Tezgâhta 1. kesimde kullandığınız eksenel ilerleme (mm/tur).',u_vc2:'2. kesimde kullandığınız hız (varsa).',u_fa2:'2. kesimde kullandığınız ilerleme (varsa).',
+ name:'Kayıtta görünecek ad.',drw:'Resim numarası; iş adı boşsa ad olarak kullanılır.'
+};
+const N=(k,l,u,s,o={})=>({k,l,u,s:s||'any',t:'n',...o}),S=(k,l,opts,o={})=>({k,l,opts,t:'s',...o}),G=(k,l,opts)=>({k,l,opts,t:'g'});
+const SEC={
+ s_gear:[N('m','Modül mn','mm'),N('z','Diş sayısı',''),N('alpha','Kavrama açısı','°'),N('beta','Helis açısı','°'),N('gearOD','Dış çap da2','mm'),N('b','Diş genişliği','mm'),N('h','Tam dalma derinliği','mm'),N('x','Profil kaydırma x','')],
+ s_mat:[S('mat','Malzeme',MATERIALS.map(m=>[m[0],m[1],m[4]]),{w:2}),N('rm','Çekme dayanımı','N/mm²')],
+ s_hob:[S('tool','Çakı çeliği',TOOLS.map(t=>[t[0],t[1]])),S('coat','Kaplama',COATS.map(c=>[c[0],c[1]])),N('hobOD','Çakı dış çapı','mm'),N('gashes','Kanal sayısı',''),N('threads','Ağız sayısı',''),N('leadDeg','Eğim açısı γ','°',0,{ph:'boş: tahmin'}),N('cutLen','Çakı kesme boyu','mm',0,{ph:'ömür için'})],
+ s_cut:[G('surf','Yüzey',[['grind','Taşlama paylı'],['finish','Finish']]),G('passes','Kesim sayısı',[['1','1 kesim'],['2','2 kesim']]),N('d1','1. kesim dalma derinliği','mm',0,{ph:'boş: %90'}),G('rig','Bağlama',[['rigid','Rijit'],['mid','Orta'],['weak','Zayıf']]),G('dir','Kesim yönü',[['climb','Eşit yönde'],['conv','Karşı yönde']])],
+ s_life:[N('lifeParts','Bileme başına hedef parça','adet',0,{ph:'boş: öneri'}),N('mPerTooth','Öneri hızında diş başı ömür','m',0,{ph:'boş: modüle göre'})],
+ s_tp:[N('tp_vc1','Önerilen hız (1. kesim)','m/dk'),N('tp_fa1','Önerilen ilerleme (1. kesim)','mm/tur')],
+ s_used:[N('u_vc1','1. kesim hızı','m/dk'),N('u_fa1','1. kesim ilerleme','mm/tur'),N('u_vc2','2. kesim hızı','m/dk'),N('u_fa2','2. kesim ilerleme','mm/tur')]
+};
+const FIELDS=Object.values(SEC).flat(),KEYS=['name','drw','mode','ov_vc1','ov_fa1','ov_vc2','ov_fa2',...FIELDS.map(f=>f.k)];
+const DEF={surf:'grind',mode:'expert',alpha:20,beta:0,x:0,mat:'other',rm:800,tool:'m35',coat:'tialn',threads:1,passes:'2',rig:'rigid',dir:'climb'};
+const hb=k=>HELP[k]?`<button type="button" class="hq" data-h="${k}" aria-expanded="false" aria-label="Açıklama">?</button>`:'';
+const hp=k=>HELP[k]?`<p class="help" id="h_${k}" hidden>${HELP[k]}</p>`:'';
+const optHtml=o=>{let h='',g=null;for(const x of o){if(x[2]!==g){if(g)h+='</optgroup>';g=x[2];if(g)h+=`<optgroup label="${g}">`}h+=`<option value="${x[0]}">${x[1]}</option>`}return h+(g?'</optgroup>':'')};
+for(const[id,fs]of Object.entries(SEC))$(id).innerHTML=fs.map(f=>{const w=f.w===2?' w2':'';
+ if(f.t==='s')return`<div class="fd${w}"><div class="lb"><label for="i_${f.k}">${f.l}</label>${hb(f.k)}</div><select id="i_${f.k}">${optHtml(f.opts)}</select>${hp(f.k)}</div>`;
+ if(f.t==='g')return`<div class="fd${w}"><div class="lb"><label id="l_${f.k}">${f.l}</label>${hb(f.k)}</div><div class="seg" id="i_${f.k}" role="group" aria-labelledby="l_${f.k}">${f.opts.map(o=>`<button type="button" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>${hp(f.k)}</div>`;
+ return`<div class="fd${w}"><div class="lb"><label for="i_${f.k}">${f.l}</label>${hb(f.k)}</div><div class="u"><input id="i_${f.k}" type="number" inputmode="decimal" step="any"${f.ph?` placeholder="${f.ph}"`:''}>${f.u?`<span>${f.u}</span>`:''}</div>${hp(f.k)}</div>`}).join('');
+for(const k of ['name','drw']){$('i_'+k).parentNode.querySelector('.lb').insertAdjacentHTML('beforeend',hb(k));$('i_'+k).insertAdjacentHTML('afterend',hp(k))}
+document.addEventListener('click',e=>{const b=e.target.closest('.hq');if(!b)return;const p=$('h_'+b.dataset.h),o=p.hidden;p.hidden=!o;b.setAttribute('aria-expanded',o);b.classList.toggle('on',o)});
+let V={};
+function show(k){if(k==='mode'){document.querySelectorAll('#modes button').forEach(b=>{const on=b.dataset.mode===V.mode;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});$('tpcard').hidden=V.mode==='shop';return}const el=$('i_'+k);if(!el)return;const v=V[k]??'';if(el.classList.contains('seg'))el.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===String(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});else el.value=v}
+function setForm(vals){V={};for(const k of KEYS){const v=vals[k]??DEF[k]??'';V[k]=String(v)}KEYS.forEach(show)}
+const num=k=>{const v=parseFloat(String(V[k]??'').replace(',','.'));return isNaN(v)?NaN:v};
+const numIn=(o,k)=>{const v=parseFloat(String(o[k]??'').replace(',','.'));return isNaN(v)?NaN:v};
+function toP(vals){const p={};for(const f of FIELDS)p[f.k]=f.t==='n'?numIn(vals,f.k):(vals[f.k]??DEF[f.k]);
+ if(!(p.beta>=0))p.beta=0;if(!isFinite(p.x))p.x=0;if(!(p.alpha>0))p.alpha=20;
+ if(!(p.d1>0)&&p.h>0)p.d1=Math.round(p.h*0.9*1000)/1000;
+ p.leadEst=false;if(!(p.leadDeg>0)&&p.m>0&&p.hobOD>0&&p.threads>0){p.leadDeg=Math.asin(p.m*p.threads/(p.hobOD-2.5*p.m))*180/Math.PI;p.leadEst=true}
+ return p}
+// ---------- storage ----------
+let docs=[],store='local',col=null,confirmId=null;const LKEY='hob3';
+const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LKEY))||[]}catch(e){return[]}};
+const saveLocal=()=>{try{localStorage.setItem(LKEY,JSON.stringify(docs))}catch(e){}};
+docs=loadLocal();try{const old=JSON.parse(localStorage.getItem('hobjobs2'))||[];for(const o of old)if(o&&o.v&&!docs.some(d=>d.id===o.id))docs.push({...o,type:'job'})}catch(e){}
+const note=t=>$('storeNote').textContent=t;note('Kayıtlar bu tarayıcıda tutuluyor.');
+async function put(d){if(store==='db')await col.doc(d.id).set(d);else{const i=docs.findIndex(j=>j.id===d.id);if(i<0)docs.push(d);else docs[i]=d;saveLocal();renderList();compute()}}
+async function del(id){if(store==='db')await col.doc(id).delete();else{docs=docs.filter(j=>j.id!==id);saveLocal();renderList();compute()}}
+(async()=>{try{const db=await claude.use('db'),user=await claude.use('user');const uid=db&&user?await user.id():null;
+ if(!db||!uid){note('Kayıtlar yalnız bu tarayıcıda tutuluyor.');return}
+ col=db.collection('data/users/'+uid);store='db';const local=docs.slice();note('Kayıtlar yükleniyor…');
+ const tm=setTimeout(()=>note('Kayıtlara şu an ulaşılamıyor; liste eski olabilir.'),10000);let mig=false;
+ col.onSnapshot(snap=>{if(!snap.metadata.fromCache){clearTimeout(tm);note('Kayıtlar hesabınızda saklanıyor; her cihazdan açılır.')}
+  docs=snap.docs.map(d=>{const x={...d.data(),id:d.id};if(!x.type&&x.v)x.type='job';return x}).filter(d=>d.type==='job'||d.type==='ref');renderList();if(lastCalc===JSON.stringify(V))compute();
+  if(!mig&&!snap.metadata.fromCache){mig=true;const ids=new Set(docs.map(j=>j.id));(async()=>{for(const j of local)if(!ids.has(j.id))try{await col.doc(j.id).set(j)}catch(e){}})()}},
+  e=>{clearTimeout(tm);store='local';docs=loadLocal();renderList();note('Hesap kaydına ulaşılamadı; kayıtlar bu tarayıcıda tutuluyor.')});
+}catch(e){}})();
+$('btnExport').onclick=async()=>{const data=JSON.stringify({app:'azdirma',v:1,date:new Date().toISOString(),docs},null,1);const name='azdirma-yedek-'+new Date().toISOString().slice(0,10)+'.json';
+ try{const f=new File([data],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const u=URL.createObjectURL(new Blob([data],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+$('btnImport').onclick=()=>$('impFile').click();
+$('impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:j.docs;if(!Array.isArray(arr))throw 0;
+ let n=0;for(const d of arr){if(!d||!d.id||!(d.type==='job'||d.type==='ref'||d.v))continue;const x={...d,type:d.type||'job'};const o=docs.find(k=>k.id===x.id);if(o&&String(o.saved||'')>=String(x.saved||''))continue;await put(x);n++}
+ note(n+' kayıt içe aktarıldı.')}catch(err){note('Dosya okunamadı: geçerli bir yedek dosyası değil.')}};
+const refsAll=()=>[...docs.filter(d=>d.type==='ref'&&!d.deleted).map(d=>({id:d.id,name:d.name,v:toP(d.v),used:d.used})),...SEED_REFS.filter(s=>!docs.some(d=>d.hideSeed===s.id))];
+// ---------- compute ----------
+let lastCalc=null,cur={id:null},savedSnap=null,mData=null,mTab=0,draftT=0;
+function compute(){
+ lastCalc=JSON.stringify(V);setDirty();
+ const p=toP(V);const need=['m','z','alpha','gearOD','b','h','hobOD','gashes','threads','rm'];
+ if(!need.every(k=>p[k]>0)){$('refLine').textContent='Sonuç için dişli ve çakı ölçülerini girin.';['rVc','kp','warn','mtabs','mscr','maxis','why'].forEach(i=>$(i).innerHTML='');mData=null;return}
+ const tp={vc1:num('tp_vc1'),fa1:num('tp_fa1')};const md=V.mode==='shop'?'shop':V.mode==='blend'?'blend':'expert',ex=md==='expert';
+ const RUN={expert:()=>expertRun(p,tp),shop:()=>shopRun(p,refsAll(),{}),blend:()=>blendRun(p,refsAll(),tp)},NAME={expert:'Uzman + tezgâh',shop:'Atölye',blend:'Harman (bilimsel)'};
+ const R=RUN[md](),others=Object.keys(RUN).filter(k=>k!==md),OS=others.map(k=>RUN[k]());mData={p,R};
+ for(const X of [R,...OS]){applyLife(p,X);X.cuts.forEach(c=>{c.vRec=c.vc;c.fRec=c.fa});}
+ R.cuts.forEach((c,i)=>{const v=num('ov_vc'+(i+1)),f=num('ov_fa'+(i+1));if(v>0){c.vc=v;c.manV=1}if(f>0){c.fa=f;c.manF=1}});
+ finishRun(p,R.cuts,R);OS.forEach(O=>finishRun(p,O.cuts,O));
+ $('modeLine').textContent='Yöntem: '+(md==='shop'?'Atölye (optimize)':NAME[md]);
+ $('otherLine').innerHTML=others.map((k,i)=>`${NAME[k]}: ${OS[i].cuts.map(c=>c.vc+' m/dk · '+fx(c.fa,2)+' mm/tur').join(' / ')} · ${fx(OS[i].total,1)} dk/parça`).join('<br>');
+ $('whyNote').textContent=md==='expert'?'Uzman modeli Vergnano sayfalarına göre ayarlıdır (talaş kalınlığı sınırın %80\'i). Tezgâh teknoloji önerisi girilmezse tek bir tezgâh önerisinden çıkarılan oranla tahmin edilir (hız × 0,68, ilerleme × 0,95). Sonuç ikisinin ortalamasıdır.':md==='shop'?'Program en benzer atölye işini seçer, hızı malzeme, çakı, kaplama, modül ve bağlama farkına göre ölçekler. İlerleme, talaş kalınlığı aynı kalacak şekilde hesaplanır; talaş kalınlığı sınırın %60–90\'ı dışındaysa bu aralığa getirilir.':'Üç yöntemin ortalamasıdır: Uzman + tezgâh, Atölye ve literatür modeli. Literatür modeli: sulu kesimde kaplamalı PM-HSS ile 20MnCr5 için 110 m/dk (Hipke 2011), kaplamasız HSS için Hoffmeister 1970 (34Cr4, 70 m/dk) ile kontrol edildi; modül, helis ve diş yüksekliği etkisi Köchig 2019; talaş kalınlığı Hoffmeister 1970 formülü, en az 0,10 mm. İlerleme, ortalama talaş kalınlığından hesaplanır.';
+ const sim=!R.ref?'':R.score<1?'yüksek':R.score<3?'orta':'düşük';
+ $('refLine').innerHTML=ex?'':R.ref?`Referans: <b>${esc(R.ref.name)}</b> · benzerlik ${sim}`:'Referans yok — genel tablo';
+ const two=R.cuts.length>1;
+ $('rVc').innerHTML=R.cuts.map((c,i)=>`<div class="ed"><div class="lab">${two?`Kesim ${i+1}/2`:'Kesim 1/1'}</div>
+  <label class="bigin${c.manV?' man':''}"><input type="number" inputmode="decimal" step="any" data-ov="vc${i+1}" value="${c.vc}" aria-label="Kesim ${i+1} kesme hızı"><small>m/dk</small></label>
+  <label class="fain${c.manF?' man':''}"><input type="number" inputmode="decimal" step="any" data-ov="fa${i+1}" value="${(+c.fa).toFixed(2)}" aria-label="Kesim ${i+1} ilerleme"><small>mm/tur</small></label>
+  <div class="rec">${c.manV||c.manF?`Öneri: ${c.vRec} m/dk · ${fx(c.fRec,2)} mm/tur`:'Program önerisi · değiştirebilirsiniz'}</div></div>`).join('')+(R.cuts.some(c=>c.manV||c.manF)?'<button type="button" class="sm" id="ovReset">Öneriye dön</button>':'');
+ const j=(f,d)=>R.cuts.map(c=>fx(f(c),d)).join(' / ');
+ const lp=R.life?lifeParts(p,R,R.cuts[0].vRec/(R.life.k||1),R.cuts[0].vc):NaN;
+ $('kp').innerHTML=[[j(c=>c.z1,2),'Z1 hızı, mm/dk'],[R.cuts.map(c=>Math.round(c.n)).join(' / '),'çakı devri, dev/dk'],[fx(R.total,1),'dk / parça'],[isFinite(lp)?String(lp):'–','parça / bileme (tahmini)']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ const W=[];if(!(p.cutLen>0))W.push('Çakı ömrü için çakı kesme boyunu girin.');else if(!R.life)W.push('Çakı kesme boyu bu dişli için kısa: kaydırma boyu yok, ömür hesaplanamadı.');else if(R.life.capped)W.push(`Hedef ${R.life.target} parça/bileme için hız %${Math.round(R.life.kRaw*100)} olmalıydı; sınır %60–130 olduğu için %${Math.round(R.life.k*100)} alındı.`);
+ if(p.leadEst)W.push(`Eğim açısı girilmedi; ${fx(p.leadDeg,2)}° tahmin edildi.`);
+ if(p.surf==='finish'&&String(p.passes)!=='2')W.push('Finish yüzey için 2 kesim önerilir: kaba kesimden sonra ince bir son kesim, daha yüksek hızla daha iyi yüzey verir; tek kesimde ilerleme finish sınırlarına göre düşük tutulur.');
+ if(!ex&&R.ref&&R.score>=3)W.push('Bu işe çok benzeyen atölye referansı yok. Önce dikkatli deneyin; iyi giderse değerleri referans olarak kaydedin.');
+ {const tl=TOOLS.find(t=>t[0]===p.tool);if(tl&&tl[3]!=='hm'&&R.cuts.some(c=>c.vc>=38&&c.vc<=52))W.push('HSS çakıda 40–50 m/dk civarı yığıntı talaş bölgesi (Hoffmeister 1970). Çakı kenarına talaş yapışıyorsa hızı biraz artırmak ömrü uzatabilir.');}
+ if(R.cuts.some(c=>c.hcu<0.1))W.push('Talaş 0,10 mm\'nin altında: kesici kenar kesmek yerine körelir (Hoffmeister 1970). İlerlemeyi artırmayı düşünün.');
+ if(!ex&&R.ref&&R.ref.id==='seed-mn14')W.push('Seçilen referansın (mn14) çakı ve dişli ölçülerinin bir kısmı tahmini.');
+ const u1=num('u_vc1'),f1=num('u_fa1');
+ if(u1>0&&f1>0){const q=calc({...p,cutLen:0,usable:0,mPerTooth:5,resharp:0.3,clamp:1,cut1:{depth:R.cuts[0].take,vc:u1,fa:f1}}).passes[0];W.push(`Tezgâhta kullanılan (1. kesim): ${u1} m/dk · ${fx(f1,2)} mm/tur · Z1 ${fx(q.nT*f1,2)} mm/dk · talaş ${fx(q.hcu,3)} mm.`)}
+ $('warn').innerHTML=W.map(w=>`<div class="warn">${w}</div>`).join('');
+ $('why').innerHTML='<tr><th>Adım</th><th>Değer</th></tr>'+R.why.map(w=>`<tr><td>${esc(w[0])}</td><td class="wv">${esc(w[1])}</td></tr>`).join('')+
+  R.cuts.map((c,i)=>`<tr><td>Kesim ${i+1}: talaş kalınlığı · ilerleme izi · tabla devri</td><td>${fx(c.hcu,3)} mm · ${fx(c.fm,1)} µm · ${fx(c.nT,3)} dev/dk</td></tr>`).join('');
+ renderM();
+}
+function mRows(i){const{p,R}=mData,c=R.cuts[i];const dir=p.dir==='conv'?['Karşı yönde hareket','Conventional cut']:['Eşit yönde hareket','Climb cut'];
+ return[['r','Kesim yönü','Direction of cut','',dir[0],1],['r','Dalma derinliği','Plunging depth','mm',d3(c.total,3)],
+  ['h','Kesme','Approach'],['r','Kesme yöntemi','Approach method','','Eksenel',1],['r','Eksenel ilerleme kesme','Axial feed approach','mm/tur',d3(c.fa,2)],['r','Kesme kesim hızı','Approach cutting speed','m/dak',d3(c.vc,0)],['r','Eksenel kesme yolu','Axial approach distance','mm',d3(c.app,3)],['r','Radyal besleme (Radyal seçilirse; ≈ 0,45 × ilerleme, WZL)','Radial infeed start/end (if radial)','mm/tur',d3(Math.floor(0.45*c.fa*100)/100,2)],
+  ['h','Tam kesim','Full cut'],['r','Besleme tam kesim','Feed full cut','mm/tur',d3(c.fa,2)],['r','Kesim hızı','Cutting speed','m/dak',d3(c.vc,0)],
+  ['h','Çıkış','Overrun'],['r','Çıkış yöntemi','Overrun method','','Çıkış kontrolü olmadan',1],['r','Eksenel profil açma yolu','Axial profiling distance','mm',d3(c.over,3)]]}
+function renderM(){if(!mData)return;const n=mData.R.cuts.length;if(mTab>=n)mTab=0;
+ $('mtabs').innerHTML=mData.R.cuts.map((c,i)=>`<button type="button" role="tab" aria-selected="${i===mTab}" class="${i===mTab?'on':''}" data-m="${i}">Kesim ${i+1}/${n}</button>`).join('');
+ $('mscr').innerHTML=mRows(mTab).map(x=>x[0]==='h'?`<div class="mh">${x[1]} <span class="status">· ${x[2]}</span></div>`:`<div class="mr${x[5]?' sel':''}"><div class="ml">${x[1]}<i>${x[2]}</i></div><span class="mu">${x[3]}</span><div class="mv" data-u="${x[3]}">${x[4]}</div></div>`).join('');
+ const c=mData.R.cuts[mTab];
+ $('maxis').innerHTML=[['Z1','Çakı eksenel ilerleme',d3(c.z1,4),'mm/min'],['B1','Çakı · '+d3(c.n,2)+' dev/dk',d3(c.n*360,1),'°/min'],['C2','Tabla · '+d3(c.nT,4)+' dev/dk',d3(c.nT*360,1),'°/min']]
+  .map(x=>`<div class="mr"><div class="ml"><b>${x[0]}</b><i>${x[1]}</i></div><span class="mu">${x[3]}</span><div class="mv" data-u="${x[3]}">${x[2]}</div></div>`).join('')}
+$('rVc').addEventListener('change',e=>{const el=e.target.closest('input[data-ov]');if(!el)return;const v=parseFloat(String(el.value).replace(',','.'));V['ov_'+el.dataset.ov]=v>0?String(v):'';compute()});
+$('rVc').addEventListener('click',e=>{if(e.target.id==='ovReset'){['ov_vc1','ov_fa1','ov_vc2','ov_fa2'].forEach(k=>V[k]='');compute()}});
+$('mtabs').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b){mTab=+b.dataset.m;renderM()}});
+$('mcopy').addEventListener('click',async()=>{if(!mData)return;const n=mData.R.cuts.length;const t=mData.R.cuts.map((c,i)=>[`Kesim ${i+1}/${n}`].concat(mRows(i).filter(x=>x[0]==='r').map(x=>`${x[1]}: ${x[4]}${x[3]&&!x[5]?' '+x[3]:''}`),[`Z1: ${d3(c.z1,4)} mm/min`]).join('\n')).join('\n\n');
+ try{await navigator.clipboard.writeText(t);toast('Kopyalandı')}catch(e){toast('Kopyalanamadı')}});
+// ---------- edit / dirty ----------
+function setDirty(){const s=JSON.stringify(V),d=lastCalc!==s;$('calcbar').classList.toggle('show',d);$('res').classList.toggle('stale',d);
+ $('saveState').textContent=cur.id?(s===savedSnap?'Kaydedildi':'Kaydedilmemiş değişiklik'):'Kaydedilmedi';
+ $('curName').textContent=V.name||V.drw||'Yeni iş';
+ clearTimeout(draftT);draftT=setTimeout(()=>{try{localStorage.setItem('hobdraft3',JSON.stringify({V,cur,savedSnap}))}catch(e){}},400)}
+function edit(k,v){V[k]=v;if(k==='mat'){const m=MATERIALS.find(x=>x[0]===v);if(m&&m[0]!=='other'){V.rm=String(m[2]);show('rm')}}setDirty()}
+$('form').addEventListener('input',e=>{const id=e.target.id;if(id&&id.startsWith('i_'))edit(id.slice(2),e.target.value)});
+$('form').addEventListener('change',e=>{const id=e.target.id;if(id&&id.startsWith('i_'))edit(id.slice(2),e.target.value)});
+$('form').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.parentNode.id.slice(2);V[k]=b.dataset.v;show(k);edit(k,b.dataset.v)});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(!b)return;V.mode=b.dataset.mode;show('mode');compute()});
+$('form').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();compute()}});
+$('btnCalc').addEventListener('click',()=>{compute();if(innerWidth<=980)$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2400)}
+const newId=()=>'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const dt=s=>{try{return new Date(s).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+const nm=()=>V.name||V.drw||('İş '+new Date().toLocaleDateString('tr-TR'));
+$('btnSave').addEventListener('click',async()=>{if(lastCalc!==JSON.stringify(V))compute();if(!V.name){V.name=nm();show('name')}
+ const id=cur.id&&cur.type==='job'?cur.id:newId();
+ try{await put({id,type:'job',name:V.name,v:{...V},saved:new Date().toISOString(),deleted:false});cur={id,type:'job'};savedSnap=JSON.stringify(V);setDirty();toast('Kaydedildi: '+V.name)}catch(e){toast('Kaydedilemedi, tekrar deneyin.')}});
+$('btnRef').addEventListener('click',async()=>{const vc1=num('u_vc1'),fa1=num('u_fa1');
+ if(!(vc1>0&&fa1>0)){toast('Önce 1. kesim hızı ve ilerlemesini yazın.');$('i_u_vc1').focus();return}
+ const p=toP(V);if(!['m','z','gearOD','b','h','hobOD','gashes','threads'].every(k=>p[k]>0)){toast('Referans için dişli ve çakı ölçüleri eksiksiz olmalı.');return}
+ if(!V.name){V.name=nm();show('name')}
+ const used={vc1,fa1};const vc2=num('u_vc2'),fa2=num('u_fa2');if(vc2>0&&fa2>0){used.vc2=vc2;used.fa2=fa2}
+ const id=cur.id&&cur.type==='ref'?cur.id:newId();
+ try{await put({id,type:'ref',name:V.name,v:{...V},used,saved:new Date().toISOString(),deleted:false});cur={id,type:'ref'};savedSnap=JSON.stringify(V);compute();toast('Atölye referansı kaydedildi')}catch(e){toast('Kaydedilemedi, tekrar deneyin.')}});
+function item(d,acts,sub){return`<div class="job${cur.id===d.id?' cur':''}"><b>${esc(d.name)}</b><span>${sub}</span><div class="acts">${acts}</div></div>`}
+function renderList(){
+ const q=($('srch').value||'').toLocaleLowerCase('tr'),m=d=>!q||String(d.name).toLocaleLowerCase('tr').includes(q),byDate=(a,b)=>String(b.saved).localeCompare(String(a.saved));
+ const refs=docs.filter(d=>d.type==='ref'&&!d.deleted&&m(d)).sort(byDate),jobs=docs.filter(d=>d.type==='job'&&!d.deleted&&m(d)).sort(byDate),tr=docs.filter(d=>d.deleted);
+ const seeds=SEED_REFS.filter(s=>m(s)&&!docs.some(d=>d.hideSeed===s.id));
+ $('jobCount').textContent=docs.filter(d=>!d.deleted).length||'';
+ $('refList').innerHTML=refs.map(d=>item(d,`<button type="button" class="sm pri" data-a="open" data-id="${esc(d.id)}">Aç</button><button type="button" class="sm" data-a="trash" data-id="${esc(d.id)}">Çöpe at</button>`,`${esc(dt(d.saved))} · ${esc(d.used?.vc1)} m/dk · ${esc(d.used?.fa1)} mm/tur`)).join('')+
+  seeds.map(s=>item(s,`<button type="button" class="sm" data-a="seed" data-id="${s.id}">Aç</button><button type="button" class="sm" data-a="hideseed" data-id="${s.id}">Çöpe at</button>`,'Atölye örneği · '+esc(s.note))).join('')||'<p class="empty">Referans yok. Tezgâhta iyi giden bir işi 5. bölümden kaydedin.</p>';
+ $('jobList').innerHTML=jobs.length?jobs.map(d=>item(d,`<button type="button" class="sm pri" data-a="open" data-id="${esc(d.id)}">Aç</button><button type="button" class="sm" data-a="trash" data-id="${esc(d.id)}">Çöpe at</button>`,esc(dt(d.saved)))).join(''):`<p class="empty">${q?'Aramaya uyan iş yok.':'Henüz kayıtlı iş yok.'}</p>`;
+ $('trashH').hidden=!tr.length;
+ $('trashList').innerHTML=tr.map(d=>item({...d,name:d.name||'Atölye örneği'},`<button type="button" class="sm" data-a="restore" data-id="${esc(d.id)}">Geri al</button><button type="button" class="sm" data-a="purge" data-id="${esc(d.id)}">${confirmId===d.id?'Emin misiniz?':'Kalıcı sil'}</button>`,(d.type==='ref'||d.hideSeed?'Referans':'İş')+' · çöpe atıldı '+esc(dt(d.deletedAt)))).join('');
+}
+$('srch').addEventListener('input',renderList);
+function openDr(o){$('drawer').classList.toggle('open',o);$('drawer').setAttribute('aria-hidden',!o);if(o){renderList();$('srch').focus()}}
+$('btnJobs').onclick=()=>openDr(true);$('drClose').onclick=()=>openDr(false);$('drBk').onclick=()=>openDr(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openDr(false)});
+$('btnNew').onclick=()=>{setForm({});cur={id:null};savedSnap=null;compute();openDr(false);$('i_name').focus()};
+$('drawer').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,d=docs.find(x=>x.id===id);if(a!=='purge')confirmId=null;
+ try{
+ if(a==='open'&&d){const v={...(d.v||{})};if(d.type==='ref'&&d.used){v.u_vc1=d.used.vc1;v.u_fa1=d.used.fa1;v.u_vc2=d.used.vc2??'';v.u_fa2=d.used.fa2??''}setForm(v);cur={id,type:d.type};savedSnap=JSON.stringify(V);compute();openDr(false)}
+ else if(a==='seed'){const s=SEED_REFS.find(x=>x.id===id);setForm({...s.v,name:s.name,u_vc1:s.used.vc1,u_fa1:s.used.fa1});cur={id:null};savedSnap=null;compute();openDr(false)}
+ else if(a==='trash'&&d){await put({...d,deleted:true,deletedAt:new Date().toISOString()});if(cur.id===id)cur={id:null};setDirty();toast('Çöp kutusuna taşındı')}
+ else if(a==='hideseed'){const s=SEED_REFS.find(x=>x.id===id);await put({id:'hide-'+id,type:'ref',hideSeed:id,name:s.name,deleted:true,deletedAt:new Date().toISOString()});toast('Çöp kutusuna taşındı')}
+ else if(a==='restore'&&d){if(d.hideSeed)await del(id);else await put({...d,deleted:false,deletedAt:null});toast('Geri alındı')}
+ else if(a==='purge'&&d){if(confirmId!==id){confirmId=id;renderList();return}confirmId=null;if(d.hideSeed){toast('Atölye örneği kalıcı silinemez; çöpte kalır.');return}await del(id);toast('Kalıcı olarak silindi')}
+ }catch(err){toast('İşlem yapılamadı, tekrar deneyin.')}
+ renderList();compute()});
+let dr=null;try{dr=JSON.parse(localStorage.getItem('hobdraft3'))}catch(e){}
+if(dr&&dr.V){setForm(dr.V);cur=dr.cur||{id:null};savedSnap=dr.savedSnap||null}else{const s=SEED_REFS[0];setForm({...s.v,name:'',drw:''})}
+compute();renderList();
+}
+</script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)w.postMessage('skip')})})}).catch(()=>{}));
+const __hc=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{if(__hc&&!window.__rl){window.__rl=1;location.reload()}});</script>
+</body></html>
