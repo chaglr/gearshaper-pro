@@ -84,3 +84,6 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 
 ## v8.1 — Programlar ayrıldı
 - Azdırma (azdirma/) GearShaper içinden kaldırıldı; iki ayrı PWA. Kök sw.js azdirma/ isteklerine karışmaz, azdırma kendi önbelleğini kullanır (azdirma-v4).
+
+## v8.2 — Kaba hız 20 m/dk sınırı
+- Rm eğrisi yalnız düşürür (Rm < 1000 için hız artmaz). "Kaba hız sınırı" alanı varsayılan 20 m/dk, finiş sınırı × finiş katsayısı (25).

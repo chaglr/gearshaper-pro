@@ -544,7 +544,7 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
   <div class="grp"><table class="rt" id="cut-tbl"></table></div>
   <div class="sh">Hız nasıl hesaplandı</div>
   <div class="grp"><table class="rt" id="cut-why"></table></div>
-  <p class="ft">Hesap, Liebherr “Time Study Gear Shaping” föyleriyle kalibre edildi (LSE1200 ve LS500E, 4 föy): strok sayıları ve hızlar birebir, süreler ±%5. Temel hız ASP30+TiN, yağlı için 20 m/dk (föylerde malzeme yazmadığından Rm≈1000 varsayıldı). Kendi tezgâhınıza göre “Atölye katsayısı” ile ayarlayın.</p>
+  <p class="ft">Hesap, Liebherr “Time Study Gear Shaping” föyleriyle kalibre edildi (LSE1200 ve LS500E, 4 föy): strok sayıları ve hızlar birebir, süreler ±%5. Temel hız ASP30+TiN, yağlı, kaba için 20 m/dk ve bu bir üst değerdir: daha yumuşak malzemede hız artmaz, daha sert malzemede düşer. Atölyede kaba kesim 20 m/dk'yı geçmediği için “Kaba hız sınırı” 20 m/dk olarak gelir.</p>
 </div><div class="col">
   <div class="sh">Bu işten (Tasarım sekmesi)</div>
   <div class="grp" id="cut-job"></div>
@@ -882,7 +882,8 @@ var GSCUT = (function () {
     var base = hm ? 3 * V_REF : V_REF;
     fac.push([(hm ? 'Karbür' : 'ASP30 + TiN') + ', yağlı, kaba — Liebherr föyü (Rm ' + RM_REF + ')', base, 1]);
     var k = 1; function add(t, v) { if (Math.abs(v - 1) > 1e-9) { fac.push([t, v]); k *= v; } }
-    add('Dayanım Rm ' + Math.round(rm) + ' N/mm²', interp(RM, V_SHAPE, rm) / interp(RM, V_SHAPE, RM_REF));
+    /* föylerde malzeme yok: 20 m/dk ASP30+TiN için kaba üst değer kabul edilir; dayanım hızı yalnız düşürür (atölye: kabada 20'yi geçmez) */
+    add('Dayanım Rm ' + Math.round(rm) + ' N/mm²', Math.min(1, interp(RM, V_SHAPE, rm) / interp(RM, V_SHAPE, RM_REF)));
     if (!hm) add('Çakı malzemesi: ' + tool[1], tool[2]);
     add('Kaplama: ' + coat[1], coat[2]);
     add('Malzeme işlenebilirliği', mat[3]);
@@ -894,7 +895,8 @@ var GSCUT = (function () {
     var rk = c.rig === 'auto' ? (sug ? sug.k : 'rigid') : (RIG[c.rig] ? c.rig : 'rigid'), rg = RIG[rk];
     add('Bağlama rijitliği: ' + rg[0], rg[1]);
     if (ok(c.shop) && c.shop !== 1) add('Atölye düzeltme katsayısı', c.shop);
-    var vRough = base * k;
+    var vRough = base * k, vCap = ok(c.vmax) ? c.vmax : null;
+    if (vCap && vRough > vCap) { fac.push(['Atölye kaba hız sınırı', vCap, 1]); vRough = vCap; }
     /* finiş katsayısı: ASP30+TiN 1,25 … ASP52+MLC 1,5 (föylerden) */
     var tc = hm ? 1 : tool[2] * coat[2], finAuto = Math.max(1.15, Math.min(1.5, 1.25 + 0.25 * (tc - 1) / 1.09));
     var finK = ok(c.finK) ? c.finK : finAuto;
@@ -912,7 +914,7 @@ var GSCUT = (function () {
     var passes = depths.map(function (T, i) {
       var j = np === 3 ? i : (i === 0 ? 0 : 2);          /* 2 pasoda finiş = son paso değerleri */
       var dsf = i === 0;
-      var vcR = Math.round((dsf ? vRough : vRough * finK) * 2) / 2;
+      var vcR = Math.round((dsf ? vRough : Math.min(vRough * finK, vCap ? vCap * finK : 1e9)) * 2) / 2;
       var vc = ok(c['vc' + (i + 1)]) ? c['vc' + (i + 1)] : vcR;
       var f = acc ? RET[Math.min(i, 2)] : 1;
       var n = 1000 * vc / (Math.PI * H) * f, capped = false;
@@ -1085,7 +1087,7 @@ var GSCUT = (function () {
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '8.1';
+  var APP_VERSION = '8.2';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -1126,6 +1128,7 @@ var GSCUT = (function () {
     c_ret: 'LS…E tezgâhlarda hızlandırılmış geri dönüş, aynı kesme hızında strok sayısını artırır (LS500E föyü: 1. paso ×1,38, 2. paso ×1,24, 3. paso normal).',
     c_finK: 'Finiş pasolarının hızının 1. pasoya oranı. Boşsa otomatik: ASP30+TiN 1,25 (20→25 m/dk), ASP52+MLC 1,5 (40→60 m/dk) — Liebherr föylerinden.',
     c_hT: 'En büyük talaş kalınlığı hedefi (örn. 0,10–0,20 mm). Girilirse 1. pasonun (DSF) dönme ilerlemesi paso sonundaki talaşa, başlangıç dalması ise ilk tur katmanına (iş bir turda ne kadar dalıyorsa çakı bir tur sonra o kalınlığı kaldırır) göre hesaplanır; finiş pasolarında ilerleme yalnız hedefi aşıyorsa düşürülür. Hesap: yeni çakıyla 2B alın kesiti kesme simülasyonu (düz dişli), talaş kalınlığı = kesici kenardan önceki yüzeye en kısa uzaklık. Elle girilen dönme ilerlemesi değiştirilmez.',
+    c_vmax: 'Kaba pasonun (DSF) kesme hızı bu değeri geçmez; finiş sınırı bunun × finiş katsayısıdır (20 → 25). Atölye değeri: 20 m/dk. MLC / AlCrN gibi kaplamalarla daha yüksek hız (Liebherr föyü: ASP52+MLC 40 / 60 m/dk) için alanı boşaltın.',
     c_dsf: 'DSF radyal dalması (Liebherr föyleri). Normal: ASP30+TiN föylerindeki 0,004→0,002 mm/ÇS (tur başına ≈1,2→0,6 mm). Sert / yüksek hız: 4140 HB300, ASP52+MLC föyündeki sabit 0,001 mm/ÇS (tur başına ≈0,24 mm); finiş dalmaları 0,001 / 0,005. Otomatik: MLC veya AlCrN Pro kaplamada sert seçilir.',
     c_over: 'Strok boyu H = diş genişliği F + bu değer (üst ve alt taşma toplamı; Liebherr föylerinde 7–9,5 mm). Çift strok sayısı = 1000 × kesme hızı / (π × H).',
     c_nmax: 'Tezgâhın verebildiği en yüksek çift strok sayısı. Girilirse öneri bunu aşmaz ve gerçek kesme hızı buna göre düşer.',
@@ -1140,7 +1143,7 @@ var GSCUT = (function () {
   };
   /* ---------- vargel kesme verisi (v7.5) ---------- */
   var CUTDEF = { mat: 'other', rm: 800, tool: 'asp2030', coat: 'tin', cool: 'wet', machine: 'cnc', ret: 'norm', rig: 'auto', tail: 'yes', dist: null,
-    passes: 3, d2: null, d3: null, finK: null, over: 8, nmax: null, vc1: null, vc2: null, vc3: null, sc1: null, sc2: null, sc3: null, sr1: null, sr2: null, sr3: null, shop: 1, hT: null, dsf: 'auto' };
+    passes: 3, d2: null, d3: null, finK: null, over: 8, nmax: null, vc1: null, vc2: null, vc3: null, sc1: null, sc2: null, sc3: null, sr1: null, sr2: null, sr3: null, shop: 1, hT: null, dsf: 'auto', vmax: 20 };
   var CUTSEL = { mat: GSCUT.MATERIALS.map(function (x) { return x[0]; }), tool: GSCUT.TOOLS.map(function (x) { return x[0]; }), coat: GSCUT.COATS.map(function (x) { return x[0]; }),
     cool: ['wet', 'dry'], machine: ['cnc', 'conv'], ret: ['norm', 'acc'], dsf: ['auto', 'normal', 'hard'], rig: ['auto', 'rigid', 'mid', 'weak'], tail: ['yes', 'no'] };
   function cleanCut(o) {
@@ -1155,7 +1158,7 @@ var GSCUT = (function () {
   }
   var CUTF1 = [['rm', 'Dayanım Rm', 'N/mm²']];
   var CUTF2 = [['dist', 'Uzaklık', 'mm', 'boş: 0']];
-  var CUTF3 = [['hT', 'Hedef talaş', 'mm', 'yok'], ['d2', '2. paso derinliği', 'mm', '0,5'], ['d3', '3. paso derinliği', 'mm', '0,3'], ['finK', 'Finiş hız katsayısı', '×', 'otomatik'], ['over', 'Strok fazlası', 'mm'], ['nmax', 'Azami çift strok', '/dk', 'yok']];
+  var CUTF3 = [['vmax', 'Kaba hız sınırı', 'm/dk', 'yok'], ['hT', 'Hedef talaş', 'mm', 'yok'], ['d2', '2. paso derinliği', 'mm', '0,5'], ['d3', '3. paso derinliği', 'mm', '0,3'], ['finK', 'Finiş hız katsayısı', '×', 'otomatik'], ['over', 'Strok fazlası', 'mm'], ['nmax', 'Azami çift strok', '/dk', 'yok']];
   var CUTF4 = [['vc1', 'Hız, 1. paso', 'm/dk', 'öneri'], ['vc2', 'Hız, 2. paso', 'm/dk', 'öneri'], ['vc3', 'Hız, 3. paso', 'm/dk', 'öneri'],
     ['sc1', 'Dönme, 1. paso', 'mm', 'öneri'], ['sc2', 'Dönme, 2. paso', 'mm', 'öneri'], ['sc3', 'Dönme, 3. paso', 'mm', 'öneri'],
     ['sr1', 'Dalma, 1. paso', 'mm', 'öneri'], ['sr2', 'Dalma, 2. paso', 'mm', 'öneri'], ['sr3', 'Dalma, 3. paso', 'mm', 'öneri'], ['shop', 'Atölye katsayısı', '×']];
