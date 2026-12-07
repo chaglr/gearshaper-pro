@@ -87,3 +87,6 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 
 ## v8.2 — Kaba hız 20 m/dk sınırı
 - Rm eğrisi yalnız düşürür (Rm < 1000 için hız artmaz). "Kaba hız sınırı" alanı varsayılan 20 m/dk, finiş sınırı × finiş katsayısı (25).
+
+## v8.3 — Hız sınırı tüm pasolar
+- Atölye: 20 m/dk üstünde yüzey ısınması / yanık talaş. Sınır tüm pasolara uygulanır (20/20/20); elle girilen hız sınırı aşarsa uyarı.
