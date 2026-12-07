@@ -75,3 +75,9 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 - Talaş kalınlığı DSF'de iki noktada: ilk tur katmanı ve paso sonu. Hedef girilirse dönme ilerleme paso sonuna, başlangıç dalması ilk tur katmanına göre çözülür.
 - Her paso kendi eksen mesafesinde simüle ediliyor (önceden hepsi son eksen mesafesindeydi).
 - Not: tur başına dalma talaşın kalınlığı değil, kesme derinliğidir; kalınlık esas olarak dönme ilerlemeye bağlı, dalma büyüdükçe azalan oranda artar (m6 dış: 0,25 mm/tur → 0,25; 1 → 0,55; 2 → 0,79 mm).
+
+## v8.0 — Liebherr kuralı ve föy düzeni
+- 4 föyün hepsi iç dişli (diş sayısı eksi). Gerçek çakılarla model: DSF ilk tur 0,38–0,47 / son 0,23–0,26; 2. paso 0,13–0,15; 3. paso 0,07–0,10 mm (C föyü MLC: 0,24 / 0,18 / 0,13 / 0,10).
+- Kural: DSF 8 DH/diş (πm/8); finiş dönme ilerlemesi talaş 0,14 / 0,085 mm olacak şekilde çözülür (föylere göre ±%15). DSF dalma: normal 0,004→0,002, sert/yüksek hız (MLC, AlCrN Pro) 0,001 sabit.
+- Sonuç "Time Study Gear Shaping" föy düzeninde; föy A girdisiyle süre 53,71 dk (föy 53,32).
+- Açık: dış dişli için föy yok (aynı talaş hedefi uygulanıyor); 720° dönme açısı (föy C 3. paso) modellenmedi.
