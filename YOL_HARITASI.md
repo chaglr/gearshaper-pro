@@ -52,11 +52,13 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 - [x] v7.3 Hata taraması düzeltmeleri.
 - [x] v7.4 Telefon yatay / iPad / bilgisayar yerleşimi; fare tekerleği ve klavye kısayolları.
 - [x] v7.5 Kesme verisi sekmesi: malzeme (37 çelik/döküm, paslanmaz dahil), çakı çeliği ve kaplama, bağlama rijitliği ile kesme hızı, çift strok sayısı, dönme ilerleme, radyal dalma ve süre önerisi. Değerler reçeteyle kaydedilir, imalat kartına eklenir.
+- [x] v7.6 Kesme verisi Liebherr föyleriyle yeniden kalibre edildi: 3 paso (DSF + 2 RwR), n = 1000·vc/(π·H), hızlandırılmış geri dönüş seçeneği, MLC kaplama.
 - [ ] Gerçek iPhone'da doğrulanacaklar: iki parmakla yakınlaştırma, cam bulanıklığı, uzun basma engeli, yatay mod.
 
 ## 4. Bilinen sınırlamalar
 
-- Kesme verisi katsayıları (temel hız = azdırma tablosunun ~%40'ı, dönme ilerleme, radyal dalma) genel tecrübe değerleri; gerçek vargel işleriyle doğrulanmalı.
+- Kesme verisi (v7.6) Liebherr "Time Study Gear Shaping" föyleriyle kalibre edildi (LSE1200 ×3, LS500E ×1): strok sayısı n = 1000·vc/(π·H), 1. paso DSF dönme ilerleme π·m/8, radyal 0,004→0,002 / 0,010 / 0,008 mm/ÇS, finiş 0,5 + 0,3 mm. Strok sayıları ve hızlar 4 föyde birebir, süreler ±%5.
+- Açık: 3 föyde malzeme yazmıyor → ASP30+TiN için 20 m/dk'nın Rm≈1000'e ait olduğu varsayıldı. Malzemesi bilinen föylerle (özellikle sementasyon ve paslanmaz) doğrulanmalı. ASP52+MLC katsayısı tek föye dayanıyor.
 
 - Veriler yalnızca cihazda tutuluyor. Telefon değişirse Kart > Yedekleme ile aktarılmalı.
 - iOS durum çubuğu ayarı, uygulama ana ekrana ilk eklendiğinde okunuyor.
