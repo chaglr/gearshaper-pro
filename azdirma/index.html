@@ -39,7 +39,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .fd.w2{grid-column:span 2}@media(max-width:460px){.fd.w2{grid-column:auto}}
 .fd input,.fd select{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
 .fd input[type=number]{text-align:right}
-.fd .u{position:relative}.fd .u input{padding-right:3.4em}.fd .u span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mut);pointer-events:none}
+.fd .u{position:relative}.fd .u input{padding-right:3.4em}
+.u.ng input{padding-left:3.1em}
+.pm{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:2.4em;height:calc(100% - 8px);border:0;border-radius:8px;background:var(--co);color:#fff;font:600 18px/1 inherit;cursor:pointer;z-index:1;min-width:44px}.fd .u span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mut);pointer-events:none}
 .seg{display:flex;background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:3px;gap:3px}
 .seg button{flex:1;min-height:38px;border:0;border-radius:8px;background:transparent;font-size:14px;padding:0 8px}
 .seg button.on{background:var(--co);color:#fff;font-weight:600}
@@ -658,7 +660,7 @@ const HELP={
 };
 const N=(k,l,u,s,o={})=>({k,l,u,s:s||'any',t:'n',...o}),S=(k,l,opts,o={})=>({k,l,opts,t:'s',...o}),G=(k,l,opts)=>({k,l,opts,t:'g'});
 const SEC={
- s_gear:[N('m','Modül mn','mm'),N('z','Diş sayısı',''),N('alpha','Kavrama açısı','°'),N('beta','Helis açısı','°'),N('gearOD','Dış çap da2','mm'),N('b','Diş genişliği','mm'),N('h','Tam dalma derinliği','mm'),N('x','Profil kaydırma x','')],
+ s_gear:[N('m','Modül mn','mm'),N('z','Diş sayısı',''),N('alpha','Kavrama açısı','°'),N('beta','Helis açısı','°',0,{neg:1}),N('gearOD','Dış çap da2','mm'),N('b','Diş genişliği','mm'),N('h','Tam dalma derinliği','mm'),N('x','Profil kaydırma x','',0,{neg:1})],
  s_mat:[S('mat','Malzeme',MATERIALS.map(m=>[m[0],m[1],m[4]]),{w:2}),N('rm','Çekme dayanımı','N/mm²')],
  s_hob:[S('tool','Çakı çeliği',TOOLS.map(t=>[t[0],t[1]])),S('coat','Kaplama',COATS.map(c=>[c[0],c[1]])),N('hobOD','Çakı dış çapı','mm'),N('gashes','Kanal sayısı',''),N('threads','Ağız sayısı',''),N('leadDeg','Eğim açısı γ','°',0,{ph:'boş: tahmin'}),N('cutLen','Çakı kesme boyu','mm',0,{ph:'ömür için'})],
  s_cut:[G('surf','Yüzey',[['grind','Taşlama paylı'],['finish','Finish']]),G('passes','Kesim sayısı',[['1','1 kesim'],['2','2 kesim']]),N('d1','1. kesim dalma derinliği','mm',0,{ph:'boş: %90'}),G('rig','Bağlama',[['rigid','Rijit'],['mid','Orta'],['weak','Zayıf']]),G('dir','Kesim yönü',[['climb','Eşit yönde'],['conv','Karşı yönde']])],
@@ -674,7 +676,7 @@ const optHtml=o=>{let h='',g=null;for(const x of o){if(x[2]!==g){if(g)h+='</optg
 for(const[id,fs]of Object.entries(SEC))$(id).innerHTML=fs.map(f=>{const w=f.w===2?' w2':'';
  if(f.t==='s')return`<div class="fd${w}"><div class="lb"><label for="i_${f.k}">${f.l}</label>${hb(f.k)}</div><select id="i_${f.k}">${optHtml(f.opts)}</select>${hp(f.k)}</div>`;
  if(f.t==='g')return`<div class="fd${w}"><div class="lb"><label id="l_${f.k}">${f.l}</label>${hb(f.k)}</div><div class="seg" id="i_${f.k}" role="group" aria-labelledby="l_${f.k}">${f.opts.map(o=>`<button type="button" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>${hp(f.k)}</div>`;
- return`<div class="fd${w}"><div class="lb"><label for="i_${f.k}">${f.l}</label>${hb(f.k)}</div><div class="u"><input id="i_${f.k}" type="number" inputmode="decimal" step="any"${f.ph?` placeholder="${f.ph}"`:''}>${f.u?`<span>${f.u}</span>`:''}</div>${hp(f.k)}</div>`}).join('');
+ return`<div class="fd${w}"><div class="lb"><label for="i_${f.k}">${f.l}</label>${hb(f.k)}</div><div class="u${f.neg?' ng':''}">${f.neg?`<button type="button" class="pm" data-pm="${f.k}" aria-label="İşareti değiştir (+/−)">±</button>`:''}<input id="i_${f.k}" type="number" inputmode="decimal" step="any"${f.ph?` placeholder="${f.ph}"`:''}>${f.u?`<span>${f.u}</span>`:''}</div>${hp(f.k)}</div>`}).join('');
 for(const k of ['name','drw']){$('i_'+k).parentNode.querySelector('.lb').insertAdjacentHTML('beforeend',hb(k));$('i_'+k).insertAdjacentHTML('afterend',hp(k))}
 document.addEventListener('click',e=>{const b=e.target.closest('.hq');if(!b)return;const p=$('h_'+b.dataset.h),o=p.hidden;p.hidden=!o;b.setAttribute('aria-expanded',o);b.classList.toggle('on',o)});
 let V={};
@@ -773,6 +775,10 @@ function setDirty(){const s=JSON.stringify(V),d=lastCalc!==s;$('calcbar').classL
  $('curName').textContent=V.name||V.drw||'Yeni iş';
  clearTimeout(draftT);draftT=setTimeout(()=>{try{localStorage.setItem('hobdraft3',JSON.stringify({V,cur,savedSnap}))}catch(e){}},400)}
 function edit(k,v){V[k]=v;if(k==='mat'){const m=MATERIALS.find(x=>x[0]===v);if(m&&m[0]!=='other'){V.rm=String(m[2]);show('rm')}}setDirty()}
+$('form').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b)return;const el=$('i_'+b.dataset.pm),s=String(el.value||'').trim();
+ let v;if(s===''||s==='0')v='-';else v=s.startsWith('-')?s.slice(1):'-'+s;
+ if(v==='-'){el.type='text';el.value='-';el.focus();el.setSelectionRange(1,1);el.addEventListener('blur',()=>{el.type='number'},{once:true});return}
+ el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))});
 $('form').addEventListener('input',e=>{const id=e.target.id;if(id&&id.startsWith('i_'))edit(id.slice(2),e.target.value)});
 $('form').addEventListener('change',e=>{const id=e.target.id;if(id&&id.startsWith('i_'))edit(id.slice(2),e.target.value)});
 $('form').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.parentNode.id.slice(2);V[k]=b.dataset.v;show(k);edit(k,b.dataset.v)});
