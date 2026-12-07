@@ -97,3 +97,6 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 
 ## v8.5 — Paso ayarları (sürgüler)
 - Her paso: talaş hedefi, kesme hızı, dönme ilerleme, radyal dalma sürgüleri (aralıklar GSCUT.range). Talaş hedefi ↔ dönme ilerleme birbirini dışlar; ↺ öneriye döner. Tek hedef (hT) paso başına h1/h2/h3 oldu.
+
+## v8.6 — Takımlar formu tasarımdan dolar
+- Takımlar sekmesi açılınca "Atölye çakısı ekle" formunun boş alanları Tasarımdaki çakıyla (z0, x0, da0, αk, H, dB) dolar; "Tasarımdan al" hepsinin üzerine yazar; aynı çakı listede varsa not.

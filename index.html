@@ -532,7 +532,8 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
 
 </div><div class="col">
   <div class="sh">Atölye çakısı ekle <span class="hlp" data-h="tools" data-ht="Atölye çakısı ekle" role="button" aria-label="Yardım">?</span></div>
-  <div class="grp"><div id="tlf"></div><div class="r btns"><button class="pri" id="tl-add">Çakı ekle</button></div></div>
+  <div class="grp"><div id="tlf"></div><div class="r btns"><button class="gray" id="tl-des">Tasarımdan al</button><button class="pri" id="tl-add">Çakı ekle</button></div></div>
+  <p class="ft" id="tl-note"></p>
 
   <div class="sh">Ölçümden x0 bul</div>
   <div class="grp"><div id="mxf"></div><div class="r btns"><button class="tint" id="mx_go">Hesapla</button><button class="gray" id="mx_use">Forma aktar</button></div></div>
@@ -1109,7 +1110,7 @@ var GSCUT = (function () {
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '8.5';
+  var APP_VERSION = '8.6';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -1828,7 +1829,7 @@ var GSCUT = (function () {
     window.scrollTo(0, 0); barState();
     document.body.classList.toggle('sim', id === 't_sim'); if (id !== 't_sim') document.body.classList.remove('simfs');
     if (id === 't_sim') requestAnimationFrame(draw);
-    if (id === 't_tool') renderTools();
+    if (id === 't_tool') { renderTools(); fillFromDesign(false); }
   }
 
 
@@ -1841,6 +1842,14 @@ var GSCUT = (function () {
   function buildToolForm() {
     $('tlf').innerHTML = TF.map(function (r) { return fld('tl_' + r[0], r[1], r[2], null, r[3]); }).join('');
     $('mxf').innerHTML = fld('mx_z0', 'Diş sayısı z0', '') + fld('mx_k', 'Ölçülen diş sayısı k', '', null, { ph: 'otomatik' }) + fld('mx_mdk', 'Pim üzeri ölçü MdK', 'mm') + fld('mx_wk', 'Diş üzeri ölçü Wk0', 'mm');
+  }
+  /* Tasarım sekmesindeki çakı bilgisini forma yaz (all: dolu alanların da üzerine yaz) */
+  function desTool() { return { name: 'z' + S.z0 + ' · da0 ' + f(S.da0max, 2), z0: S.z0, x0New: S.x0, da0New: S.da0max, da0Now: S.da0max, alphaK: S.alphaK, H: S.H, dB: S.dB }; }
+  function fillFromDesign(all) {
+    var o = desTool();
+    TF.forEach(function (r) { var el = $('tl_' + r[0]), v = o[r[0]]; if (el && v !== undefined && v !== null && (all || !String(el.value).trim())) el.value = typeof v === 'number' ? String(v).replace('.', ',') : v; });
+    var dup = tools().filter(function (t) { return t.z0 === S.z0 && Math.abs(t.da0New - S.da0max) < 0.005 && Math.abs(t.x0New - S.x0) < 0.0005; })[0];
+    $('tl-note').textContent = 'Form Tasarım sekmesindeki çakıyla dolduruldu (z0 ' + S.z0 + ', da0 ' + f(S.da0max, 2) + ', x0 ' + sg(S.x0, 4) + ').' + (dup ? ' Bu çakı listede zaten var: “' + dup.name + '”.' : ' Kaydetmek için “Çakı ekle”ye basın.');
   }
   function addTool() {
     var o = { id: Date.now(), name: $('tl_name').value.trim().slice(0, 60) || 'Çakı', log: [] };
@@ -1857,7 +1866,7 @@ var GSCUT = (function () {
     o.log.push({ d: new Date().toLocaleDateString('tr-TR'), da0: o.da0Now, H: o.H, n: 'Kayıt' });
     var t = tools(); t.unshift(o); saveTools(t);
     TF.forEach(function (r) { $('tl_' + r[0]).value = ''; });
-    renderTools(); toast('Çakı eklendi');
+    renderTools(); fillFromDesign(false); toast('Çakı eklendi');
   }
   function updTool(id, fn) { var t = tools(); for (var i = 0; i < t.length; i++) if (t[i].id === id) { fn(t[i]); break; } saveTools(t); }
   function renderTools() {
@@ -2056,6 +2065,7 @@ var GSCUT = (function () {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     buildForms(); buildToolForm(); buildThr();
     $('tl-add').onclick = addTool;
+    $('tl-des').onclick = function () { fillFromDesign(true); toast('Tasarımdaki çakı forma yazıldı'); };
     $('sum').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-go]'); if (b) tab(b.getAttribute('data-go')); });
     $('mx_go').onclick = calcX0;
     $('cut-go').onclick = function () { var a = document.activeElement; if (a && a.blur && a.getAttribute && a.getAttribute('data-c')) a.blur(); cutRun(); try { $('spec').textContent = specText(); } catch (e) {} toast('Hesaplandı'); if (window.innerWidth < 760) $('cut-res').scrollIntoView({ block: 'center' }); };
