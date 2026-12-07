@@ -81,3 +81,6 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 - Kural: DSF 8 DH/diş (πm/8); finiş dönme ilerlemesi talaş 0,14 / 0,085 mm olacak şekilde çözülür (föylere göre ±%15). DSF dalma: normal 0,004→0,002, sert/yüksek hız (MLC, AlCrN Pro) 0,001 sabit.
 - Sonuç "Time Study Gear Shaping" föy düzeninde; föy A girdisiyle süre 53,71 dk (föy 53,32).
 - Açık: dış dişli için föy yok (aynı talaş hedefi uygulanıyor); 720° dönme açısı (föy C 3. paso) modellenmedi.
+
+## v8.1 — Programlar ayrıldı
+- Azdırma (azdirma/) GearShaper içinden kaldırıldı; iki ayrı PWA. Kök sw.js azdirma/ isteklerine karışmaz, azdırma kendi önbelleğini kullanır (azdirma-v4).

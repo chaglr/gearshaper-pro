@@ -436,13 +436,6 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
 .tsheet .fn{font-size:10px;color:#444;margin-top:4px;white-space:normal}
 #cut-tiles .tile:nth-child(5)::after{display:none}
 
-/* v7.7 — kesme verisi: Vargel | Azdırma */
-.span2{grid-column:1/-1}
-.cutmode{margin:4px 0 12px}
-.cutmode .seg{display:grid;grid-template-columns:1fr 1fr;max-width:420px}
-#t_cut.hob>.col{display:none!important}
-#hobf{display:block;width:100%;height:calc(100vh - 250px);min-height:520px;border:0;border-radius:16px;background:var(--card)}
-@media (min-width:900px), (orientation:landscape) and (max-height:540px){ #hobf{height:calc(100vh - 140px);min-height:300px} }
 </style>
 </head>
 <body>
@@ -537,8 +530,6 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
 
 <!-- ============ KESME VERİSİ ============ -->
 <section id="t_cut" class="tab two">
-<div class="span2 cutmode"><div class="seg s2" id="cutseg"><button id="cm-shape" class="on">Vargel</button><button id="cm-hob">Azdırma</button></div></div>
-<div id="cut-hob" class="span2" hidden><iframe id="hobf" title="Azdırma kesme verisi"></iframe></div>
 <div class="col">
   <div id="cut-res" class="hero ok cutres">
     <div class="tiles" id="cut-tiles"></div>
@@ -1094,7 +1085,7 @@ var GSCUT = (function () {
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '8.0';
+  var APP_VERSION = '8.1';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -1358,15 +1349,6 @@ var GSCUT = (function () {
     if (!CH.busy && ok2(S.cut.hT) && p0 && p0.srT && isFinite(hS0) && hS0 > S.cut.hT * 1.05) W2.push('DSF başı dalma bitiş değerine (' + cf(p0.srF, 4) + ' mm/ÇS) inse bile ilk tur talaşı hedefi aşıyor (' + cf(hS0, 2) + ' mm): bitiş dalmasını elle düşürün.');
     if (ok2(S.cut.hT) && P.some(function (p) { return p.scT || p.srT; })) W2.push('◎ Değer hedef talaş kalınlığından hesaplandı (yeni çakı, 2B alın kesiti modeli; DSF\'de hem paso sonu hem ilk tur katmanı).');
     $('cut-warn').innerHTML = W2.map(function (w) { return '<div class="cw">' + esc(w) + '</div>'; }).join('');
-  }
-  var cutMode = 'shape'; try { cutMode = localStorage.getItem('gsp_cutmode') === 'hob' ? 'hob' : 'shape'; } catch (e) {}
-  function hobSrc() { var t = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; return 'azdirma/index.html?embed=1&theme=' + t; }
-  function setCutMode(m) {
-    cutMode = m; try { localStorage.setItem('gsp_cutmode', m); } catch (e) {}
-    var hob = m === 'hob', f = $('hobf');
-    $('t_cut').classList.toggle('hob', hob); $('cut-hob').hidden = !hob;
-    $('cm-shape').className = hob ? '' : 'on'; $('cm-hob').className = hob ? 'on' : '';
-    if (hob && !f.getAttribute('src')) f.setAttribute('src', hobSrc());
   }
   function ok2(v) { return typeof v === 'number' && isFinite(v) && v > 0; }
   function cutSpec() {
@@ -1771,7 +1753,6 @@ var GSCUT = (function () {
     window.scrollTo(0, 0); barState();
     document.body.classList.toggle('sim', id === 't_sim'); if (id !== 't_sim') document.body.classList.remove('simfs');
     if (id === 't_sim') requestAnimationFrame(draw);
-    if (id === 't_cut') setCutMode(cutMode);
     if (id === 't_tool') renderTools();
   }
 
@@ -1987,9 +1968,7 @@ var GSCUT = (function () {
     var _r0 = render; render = function () { try { cutRun(); } catch (e) {} _r0(); };
     var th = 'dark'; try { th = localStorage.getItem('gsp_theme') || 'dark'; } catch (e) {}
     applyTheme(th); $('theme').value = th;
-    $('cm-shape').onclick = function () { setCutMode('shape'); };
-    $('cm-hob').onclick = function () { setCutMode('hob'); };
-    $('theme').onchange = function () { applyTheme(this.value); try { localStorage.setItem('gsp_theme', this.value); } catch (e) {} if ($('t_sim').classList.contains('on')) draw(); var hf = $('hobf'); if (hf.getAttribute('src')) hf.setAttribute('src', hobSrc()); };
+    $('theme').onchange = function () { applyTheme(this.value); try { localStorage.setItem('gsp_theme', this.value); } catch (e) {} if ($('t_sim').classList.contains('on')) draw(); };
     if (location.hash.indexOf('#s=') === 0) {
       importFrom(location.hash, true);
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
