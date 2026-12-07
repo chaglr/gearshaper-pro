@@ -69,3 +69,9 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 - "Hedef talaş" alanı: 1. paso dönme ilerlemesi hedefe göre çözülür; finiş pasoları yalnız hedefi aşarsa düşürülür.
 - Föy değerleriyle (m6 dış, ASP30) model: DSF ≈0,45 / 2. paso ≈0,32 / 3. paso ≈0,19 mm. İç dişlide talaşlar belirgin incedir.
 - Açık: helis dişli (normal kesit), çakı aşınmış çapı, atölyede ölçülmüş talaşla doğrulama.
+
+## v7.9 — DSF tur başına dalma
+- Tablo: "Dalma / iş turu" (DSF: en kalın ilk-tur katmanı x* = I·N/(1+(I−F)·N/T) ve paso sonu F·N).
+- Talaş kalınlığı DSF'de iki noktada: ilk tur katmanı ve paso sonu. Hedef girilirse dönme ilerleme paso sonuna, başlangıç dalması ilk tur katmanına göre çözülür.
+- Her paso kendi eksen mesafesinde simüle ediliyor (önceden hepsi son eksen mesafesindeydi).
+- Not: tur başına dalma talaşın kalınlığı değil, kesme derinliğidir; kalınlık esas olarak dönme ilerlemeye bağlı, dalma büyüdükçe azalan oranda artar (m6 dış: 0,25 mm/tur → 0,25; 1 → 0,55; 2 → 0,79 mm).
