@@ -103,3 +103,6 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 
 ## v8.7 — Hedef kök farkı 0
 - Çözücü ha0* ızgarası yerine her da0 için ha0*'ı (0,6–1,8) yeni çakıda rootD = 0 olacak şekilde ikiye bölmeyle çözer. Bilendikçe kök derinleşir (+0,4–0,9 mm örneklerde); sınır eşik rootHi (·m).
+
+## v8.9 — Talaş hedefi üst sınır
+- Hedef artık kesin üst sınır (≤ hedef, ≥ %92), ince örneklemeyle doğrulama. DSF'de seçenek: talaş + tur başına dalma ≤ hedef (varsayılan; F = hT·s/(π·d2) sabit) ya da yalnız talaş. Finiş pasolarında derinlik > hedef ise uyarı.
