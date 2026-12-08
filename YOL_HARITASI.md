@@ -109,3 +109,6 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 
 ## v9.0 — Talaş sıkışma katsayısı
 - λ (varsayılan 1,5; atölye ölçümü dış m5 z46 1. kesim: ölçülen 0,40 / model 0,26). Ölçülecek talaş ≈ λ × kesilen talaş gösterilir. Hedef talaş "ölçülen" (varsayılan, ÷λ) veya "kesilen" olarak girilebilir.
+
+## v9.1 — Klavyeyle giriş, föy oranlı hızlar
+- Paso ayarlarında her değer klavyeyle girilir (talaş hedefi yalnız klavye; diğerleri klavye + sürgü). Finiş hızı = kaba × föy oranı (MLC 1,5, diğer 1,25); finiş sınırı boşsa kaba sınır × oran.
