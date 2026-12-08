@@ -138,7 +138,7 @@ button.sm{height:36px;padding:0 14px;font-size:15px;border-radius:999px}
 .tile small{display:block;font-size:13px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile b{display:block;margin-top:2px;font:600 24px/1.15 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
 .tile b i{font:500 13px var(--mono);font-style:normal;color:var(--tx2);margin-left:4px;letter-spacing:0}
-.tile.bad b{color:var(--bad)}.tile.ok b{color:var(--ok)}
+.tile.bad b{color:var(--bad)}.tile.ok b{color:var(--ok)}.tile.wrn b{color:var(--warn,#ff9f0a)}
 
 /* ---------- z0 ---------- */
 .r.zrow{min-height:56px}
@@ -475,7 +475,7 @@ canvas,svg,img{-webkit-touch-callout:none;-webkit-user-drag:none}
     <div class="r ro"><span class="kw"><span class="kl">Diş başı yüksekliği ha0*</span></span><b id="ha0" class="v"></b><span class="u">·m</span></div>
     <div class="r btns"><button class="pri" id="btn-solve">Otomatik çöz</button><button class="tint" id="btn-scan">z0'ları tara</button></div>
   </div>
-  <p class="ft">★ = z2 ile asal. Tarama sonrası yeşil: uygun, turuncu: sınıra yakın. Otomatik çöz, seçili z0 için 8 kapıyı sağlayan ve bileme ömrü en uzun da0/x0 çiftini seçer; çözüm yoksa en az kötü uzlaşmayı gösterir.</p>
+  <p class="ft">★ = z2 ile asal. Tarama sonrası yeşil: uygun, turuncu: sınıra yakın. Otomatik çöz, seçili z0 için yeni çakıda diş dibi farkını 0 yapan, 8 kapıyı sağlayan ve bileme ömrü en uzun da0/x0 çiftini seçer; çözüm yoksa en az kötü uzlaşmayı gösterir.</p>
 
 </div><div class="col">
   <div class="sh">Yeni ve bilenmiş çakı</div>
@@ -1124,7 +1124,7 @@ var GSCUT = (function () {
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '8.7';
+  var APP_VERSION = '8.8';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
@@ -1569,7 +1569,7 @@ var GSCUT = (function () {
     function tile(lbl, val, unit, cls) { return '<div class="tile' + (cls ? ' ' + cls : '') + '"><small>' + lbl + '</small><b>' + val + (unit ? '<i>' + unit + '</i>' : '') + '</b></div>'; }
     $('tiles').innerHTML =
       tile('Bileme ömrü Δb', f(D.deltaB, 2), 'mm') +
-      tile('Diş dibi farkı (yeni)', sg(N.rootD, 2), 'mm', N.rootD < -0.02 ? 'bad' : 'ok') +
+      tile('Diş dibi farkı (yeni)' + (Math.abs(N.rootD) > 0.05 && !N.lock ? ' · hedef 0' : ''), sg(N.rootD, 2), 'mm', N.rootD < -0.02 ? 'bad' : Math.abs(N.rootD) > 0.05 ? 'wrn' : 'ok') +
       tile('Uç kalınlığı sa0 min', f(Math.min(N.sa0, W.sa0), 2), 'mm', Math.min(N.sa0, W.sa0) < wp.sa0Req - 1e-6 ? 'bad' : 'ok') +
       tile('Eksen mesafesi aw', f(N.aw, 2), 'mm');
 
@@ -2063,7 +2063,7 @@ var GSCUT = (function () {
 
   /* ---------- bağlantılar ---------- */
   function init() {
-    var _r0 = render; render = function () { try { cutRun(); } catch (e) {} _r0(); };
+    var _r0 = render; render = function () { _r0(); try { cutRun(); } catch (e) {} };   /* önce tasarım (D), sonra kesme verisi */
     var th = 'dark'; try { th = localStorage.getItem('gsp_theme') || 'dark'; } catch (e) {}
     applyTheme(th); $('theme').value = th;
     $('theme').onchange = function () { applyTheme(this.value); try { localStorage.setItem('gsp_theme', this.value); } catch (e) {} if ($('t_sim').classList.contains('on')) draw(); };
