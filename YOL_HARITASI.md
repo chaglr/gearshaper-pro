@@ -106,3 +106,6 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 
 ## v8.9 — Talaş hedefi üst sınır
 - Hedef artık kesin üst sınır (≤ hedef, ≥ %92), ince örneklemeyle doğrulama. DSF'de seçenek: talaş + tur başına dalma ≤ hedef (varsayılan; F = hT·s/(π·d2) sabit) ya da yalnız talaş. Finiş pasolarında derinlik > hedef ise uyarı.
+
+## v9.0 — Talaş sıkışma katsayısı
+- λ (varsayılan 1,5; atölye ölçümü dış m5 z46 1. kesim: ölçülen 0,40 / model 0,26). Ölçülecek talaş ≈ λ × kesilen talaş gösterilir. Hedef talaş "ölçülen" (varsayılan, ÷λ) veya "kesilen" olarak girilebilir.
