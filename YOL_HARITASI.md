@@ -112,3 +112,6 @@ Doğru görünenler: involüt fonksiyonu ve tersi, standart çiftte aw ve αw, d
 
 ## v9.1 — Klavyeyle giriş, föy oranlı hızlar
 - Paso ayarlarında her değer klavyeyle girilir (talaş hedefi yalnız klavye; diğerleri klavye + sürgü). Finiş hızı = kaba × föy oranı (MLC 1,5, diğer 1,25); finiş sınırı boşsa kaba sınır × oran.
+
+## v9.2 — Çökme düzeltmesi
+- Bazı çakı diş sayılarında (ör. z0 ≤ 30, geçersiz tasarım) talaş simülasyonu önceki yüzeyi bulamıyor, tek hesap 8–38 sn sürüyordu; iPhone sayfayı öldürüyordu ve kayıtlı z0 yüzünden her açılışta yeniden çöküyordu. Artık ışın taraması 0,3·m (1,5–9 mm) ile sınırlı, yüzey bulunamazsa talaş "—" (hesaplanamadı), her simülasyon en çok 1,5 sn sürer.

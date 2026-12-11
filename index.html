@@ -980,6 +980,8 @@ var GSCUT = (function () {
   function chipSim(g, ps, opt) {
     opt = opt || {};
     var D2R = Math.PI / 180, aN = g.alpha * D2R, m = g.m, z0 = g.z0, z2 = g.z2;
+    /* v9.2: süre ve ışın sınırı — geçersiz geometride hesap donmasın (iPhone'da çökme) */
+    var T0 = Date.now(), TB = opt.tb || 1500, TMAX = Math.min(9, Math.max(1.5, 0.3 * m)), noHit = false;
     var r0 = m * z0 / 2, rb0 = r0 * Math.cos(aN), r2 = m * z2 / 2;
     var ra0 = g.da0 / 2, rf0 = (g.df0 || (m * z0 - 2 * m * (1.25 - g.x0) - 0.6 * m)) / 2;
     var s0 = m * (Math.PI / 2 + 2 * g.x0 * Math.tan(aN));
@@ -1053,6 +1055,7 @@ var GSCUT = (function () {
         var ang = base + (nearIdx + tI) * tau + t0;   /* sabit çerçevede diş merkez açısı */
         var ca = Math.cos(ang), sa = Math.sin(ang);
         for (var e = 0; e < edge.length; e++) {
+          if (Date.now() - T0 > TB) throw new Error('chipSim süre aşımı');
           var E = edge[e];
           /* yerel (diş ekseni x) → sabit */
           var fx = P.cx + ca * E.x - sa * E.y, fy = P.cy + sa * E.x + ca * E.y;
@@ -1065,8 +1068,9 @@ var GSCUT = (function () {
           for (var q = 0; q < prev.length; q++) if (inside(prev[q], qx, qy)) { removedAlready = true; break; }
           if (removedAlready) continue;
           /* talaş kalınlığı = noktadan önceki yüzeye (ya da ham yüzeye) en kısa uzaklık; ±66° ışın taraması */
-          var t = 9;
+          var t = TMAX;
           for (var dI = -3; dI <= 3; dI++) {
+            if (Date.now() - T0 > TB) throw new Error('chipSim süre aşımı');
             var ph = dI * 22 * D2R, cph = Math.cos(ph), sph = Math.sin(ph);
             var rx = nx * cph - ny * sph, ry = nx * sph + ny * cph, tt = 0;
             var lo = 0, hitB = false;
@@ -1077,13 +1081,14 @@ var GSCUT = (function () {
             if (hitB) { var hi = tt; for (var b = 0; b < 4; b++) { var mid = (lo + hi) / 2; if (bad(mid)) hi = mid; else lo = mid; } tt = hi; }
             if (tt < t) t = tt;
           }
+          if (t >= TMAX) { noHit = true; return { h: NaN, at: null }; }       /* önceki yüzey bulunamadı: geçersiz */
           if (t > hm) { hm = t; at = { k: k, side: E.side, r: E.r, tooth: tI }; }
         }
       }
       return { h: hm, at: at };
     }
     var K = Math.ceil(p / s), KS = Math.max(1, Math.floor(K / (opt.kmax || 14)));
-    for (var k = 0; k < K; k += KS) { var rr = evalAt(k); if (rr.h > res.hmax) { res.hmax = rr.h; res.at = rr.at; } }
+    for (var k = 0; k < K; k += KS) { var rr = evalAt(k); if (noHit) { res.hmax = NaN; return res; } if (rr.h > res.hmax) { res.hmax = rr.h; res.at = rr.at; } }
     return res;
   }
   
@@ -1129,7 +1134,7 @@ var GSCUT = (function () {
   var DEF = { gearType: 'internal', conv: 'space', m: 7, z2: 44, alphaN: 25, x2: -0.385, da2: 298.95, hr: 11.5,
     F: 113.4, q: 0.15, dpr: 0.04, hpr0: 2.6, gamma: 5, alphaK: 6, dB: 44.45, Dm0: 12, kSa: 0.20, H: 40, thr: {},
     z0: 31, da0max: 232.6, x0: -0.186, da0min: 231.6 };
-  var APP_VERSION = '9.1';
+  var APP_VERSION = '9.2';
   var HELP = {
     m: 'Normal modül. İş parçası çiziminden alınır.',
     z2: 'İş parçasının diş sayısı.',
